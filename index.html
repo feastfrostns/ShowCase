@@ -170,6 +170,9 @@
   .field input{width:100%;padding:13px 14px;border-radius:13px;background:#0e1014;border:1px solid var(--line-2);
     color:var(--text);font-size:15px;outline:none;transition:border-color .2s}
   .field input:focus{border-color:var(--cheese)}
+  .field textarea{width:100%;padding:12px 14px;border-radius:13px;background:#0e1014;border:1px solid var(--line-2);color:inherit;font:inherit;font-size:15px;resize:vertical;min-height:52px;outline:none}
+  .field textarea:focus{border-color:var(--cheese)}
+  .welcome{margin:-4px 0 12px;padding:9px 12px;border-radius:12px;background:rgba(255,200,80,.08);border:1px solid rgba(255,200,80,.25);font-size:13px;font-weight:600}
   .field.bad input{border-color:var(--danger);animation:shake .35s}
   @keyframes shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
   .seg{display:flex;padding:4px;border-radius:14px;background:#0e1014;border:1px solid var(--line-2)}
@@ -246,6 +249,7 @@
   .toast{position:fixed;z-index:90;left:50%;top:calc(18px + env(safe-area-inset-top));transform:translate(-50%,-220%);
     padding:12px 18px;border-radius:14px;background:var(--surface-2);border:1px solid var(--line-2);font-weight:700;font-size:14px;white-space:nowrap;
     visibility:hidden;transition:transform .4s cubic-bezier(.3,1.4,.5,1),visibility 0s .4s}
+  .toast{white-space:normal !important;width:max-content;max-width:calc(100vw - 32px);text-align:center;line-height:1.35}
   .toast.show{transform:translate(-50%,0);visibility:visible;transition:transform .4s cubic-bezier(.3,1.4,.5,1)}
 
   @media (prefers-reduced-motion: reduce){
@@ -287,7 +291,7 @@
     <div class="lines" id="lines"></div>
     <div class="totals" id="totals"></div>
 
-    <div class="field">
+    <div class="field" hidden>
       <label data-i18n="get_way">Способ получения</label>
       <div class="seg" id="segType">
         <button data-val="Доставка" class="on" data-i18n="delivery">🚚 Доставка</button>
@@ -340,7 +344,12 @@
       <label data-i18n="address">Адрес доставки</label>
       <input id="client-address" placeholder="Улица, дом, кв" autocomplete="street-address" data-i18n-ph="address_ph">
     </div>
+    <div class="field" id="f-comment">
+      <label data-i18n="comment">Комментарий к заказу</label>
+      <textarea id="client-comment" rows="2" maxlength="300" placeholder="Домофон, подъезд, пожелания…" data-i18n-ph="comment_ph"></textarea>
+    </div>
 
+    <div class="welcome" id="welcome" hidden></div>
     <div class="notice" data-i18n-html="notice"></div>
 
     <button class="btn-main" id="confirmBtn">Подтвердить</button>
@@ -398,7 +407,13 @@ const I18N = {
     time: "Время", time_ph: "Выберите или впишите время",
     name: "Имя", name_ph: "Как обращаться", nick: "Ник в Telegram", phone: "Телефон",
     address: "Адрес доставки", address_ph: "Улица, дом, кв",
-    notice: `<p>Спасибо, что заказываете у нас! 🙌</p><p>Мы заранее проверим, всё ли есть в наличии, и если нужно — приготовим свежее.</p><p>Если какая-то позиция закончится или время придётся сдвинуть, мы с вами свяжемся. <b>Вкусно будет в любом случае!</b> 🔥</p>`,
+    notice: `<p>Спасибо, что заказываете у нас! 🙌</p><p>Мы проверим, всё ли есть в наличии, и если нужно — приготовим свежее.</p><p>Если какая-то позиция закончится или время придётся сдвинуть, мы с вами свяжемся.</p><p><b>Вкусно будет в любом случае!</b> 🔥</p>`,
+    comment: "Комментарий к заказу", comment_ph: "Домофон, подъезд, пожелания…",
+    err_phone: "Проверьте номер телефона — например, +381 62 123 4567 или 062 123 4567.",
+    err_bad_phone: "Проверьте номер телефона.",
+    err_address: "Укажите адрес полностью: улица и номер дома.",
+    err_name: "Как к вам обращаться? Укажите имя.",
+    welcome: "👋 С возвращением! Заполнили данные с прошлого заказа — проверьте, всё ли верно.",
     confirm: "Подтвердить", cancel: "Отмена", sending: "Отправляем…", tg_only: "Оформить можно в Telegram ↗",
     goods: "Товары", delivery_line: "Доставка", free: "бесплатно", total: "Итого",
     cap_ready: "Готовое блюдо", cap_frozen: "Так выглядит в заморозке", cap_info: "Описание и состав", cap_cook: "Как приготовить",
@@ -426,7 +441,13 @@ const I18N = {
     time: "Vreme", time_ph: "Izaberite ili upišite vreme",
     name: "Ime", name_ph: "Kako da vam se obraćamo", nick: "Telegram nalog", phone: "Telefon",
     address: "Adresa za dostavu", address_ph: "Ulica, broj, stan",
-    notice: `<p>Hvala što naručujete kod nas! 🙌</p><p>Unapred ćemo proveriti da li je sve na stanju i, ako treba, pripremiti sveže.</p><p>Ako neki proizvod nestane ili moramo da pomerimo vreme, javićemo vam se. <b>Biće ukusno u svakom slučaju!</b> 🔥</p>`,
+    notice: `<p>Hvala što naručujete kod nas! 🙌</p><p>Proverićemo da li je sve na stanju i, ako treba, pripremiti sveže.</p><p>Ako neki proizvod nestane ili moramo da pomerimo vreme, javićemo vam se.</p><p><b>Biće ukusno u svakom slučaju!</b> 🔥</p>`,
+    comment: "Komentar uz porudžbinu", comment_ph: "Interfon, ulaz, želje…",
+    err_phone: "Proverite broj telefona — npr. +381 62 123 4567 ili 062 123 4567.",
+    err_bad_phone: "Proverite broj telefona.",
+    err_address: "Unesite punu adresu: ulica i broj.",
+    err_name: "Kako da vam se obraćamo? Unesite ime.",
+    welcome: "👋 Dobro došli ponovo! Popunili smo podatke iz prošle porudžbine — proverite da li je sve tačno.",
     confirm: "Potvrdi", cancel: "Otkaži", sending: "Šaljemo…", tg_only: "Poručivanje je moguće u Telegramu ↗",
     goods: "Proizvodi", delivery_line: "Dostava", free: "besplatno", total: "Ukupno",
     cap_ready: "Gotovo jelo", cap_frozen: "Ovako izgleda zamrznuto", cap_info: "Opis i sastav", cap_cook: "Način pripreme",
@@ -455,7 +476,13 @@ const I18N = {
     time: "Time", time_ph: "Pick or type a time",
     name: "Name", name_ph: "Your name", nick: "Telegram username", phone: "Phone",
     address: "Delivery address", address_ph: "Street, building, apt",
-    notice: `<p>Thanks for ordering with us! 🙌</p><p>We'll check that everything is in stock in advance and cook fresh if needed.</p><p>If an item runs out or we need to shift the time, we'll get in touch. <b>It'll be delicious either way!</b> 🔥</p>`,
+    notice: `<p>Thanks for ordering with us! 🙌</p><p>We'll check that everything is in stock and cook fresh if needed.</p><p>If an item runs out or we need to shift the time, we'll get in touch.</p><p><b>It'll be delicious either way!</b> 🔥</p>`,
+    comment: "Order comment", comment_ph: "Intercom, entrance, wishes…",
+    err_phone: "Please check the phone number — e.g. +381 62 123 4567 or 062 123 4567.",
+    err_bad_phone: "Please check the phone number.",
+    err_address: "Please enter the full address: street and house number.",
+    err_name: "What should we call you? Enter your name.",
+    welcome: "👋 Welcome back! We filled in your details from last time — please check they're correct.",
     confirm: "Confirm", cancel: "Cancel", sending: "Sending…", tg_only: "Order in Telegram ↗",
     goods: "Items", delivery_line: "Delivery", free: "free", total: "Total",
     cap_ready: "Ready dish", cap_frozen: "How it looks frozen", cap_info: "Description & ingredients", cap_cook: "How to cook",
@@ -1235,6 +1262,68 @@ function clearCart(){
 // В обычном браузере (не в Telegram) заказ не принимаем — только показываем, куда идти
 function browserBlocked(){ return !inTelegram && API_URL && CFG.BROWSER_ORDERS === false; }
 
+/* ---- проверка телефона / адреса / имени ---- */
+// Возвращает нормализованный номер или "" если номер невалидный.
+// Сербия: 06x… / 381… / +381… → +381 6x xxx xxxx. Иностранные: +код и 8–15 цифр.
+function normPhone(raw){
+  let s = String(raw || "").trim().replace(/[\s\-().\/]/g, "");
+  if (s.startsWith("00")) s = "+" + s.slice(2);
+  if (!/^\+?\d+$/.test(s)) return "";
+  let d = s.replace(/\D/g, "");
+  if (!s.startsWith("+")){
+    if (d.startsWith("381")) {}
+    else if (d.startsWith("0")) d = "381" + d.slice(1);
+    else if (/^6\d{7,8}$/.test(d)) d = "381" + d;
+    else return "";
+  }
+  if (d.startsWith("381")){
+    const n = d.slice(3).replace(/^0/, "");   // «+381 062…» — частая ошибка, лишний 0 убираем
+    if (!/^[1-9]\d{7,8}$/.test(n)) return "";
+    return n.startsWith("6") ? `+381 ${n.slice(0,2)} ${n.slice(2,5)} ${n.slice(5)}` : "+381 " + n;
+  }
+  if (d.length < 8 || d.length > 15 || /^0/.test(d)) return "";
+  return "+" + d;
+}
+function addressOk(a){
+  a = String(a || "").trim();
+  if (a.length < 6) return false;
+  if (!/[a-zа-яёčćžšđ]{3,}/i.test(a)) return false;   // есть слово (улица)
+  if (!/\d/.test(a)) return false;                     // есть номер дома
+  if (/(.)\1{4,}/.test(a)) return false;              // «ааааа», «11111»
+  return true;
+}
+function nameOk(n){ return /[a-zа-яёčćžšđ]{2,}/i.test(String(n || "")); }
+
+/* ---- постоянный клиент: данные прошлого заказа ---- */
+// Telegram CloudStorage — привязан к аккаунту клиента и нашему боту, работает с любого телефона.
+// Запасной вариант — localStorage этого устройства.
+const PROFILE_KEY = "ff_profile";
+const cloud = () => (inTelegram && tg.CloudStorage && tg.isVersionAtLeast && tg.isVersionAtLeast("6.9")) ? tg.CloudStorage : null;
+function loadProfile(){
+  return new Promise(res => {
+    const local = () => { try { res(JSON.parse(localStorage.getItem(PROFILE_KEY) || "null")); } catch(e){ res(null); } };
+    const c = cloud(); if (!c) return local();
+    try { c.getItem(PROFILE_KEY, (err, v) => { if (err || !v) return local(); try { res(JSON.parse(v)); } catch(e){ local(); } }); }
+    catch(e){ local(); }
+  });
+}
+function saveProfile(p){
+  const s = JSON.stringify(p);
+  try { localStorage.setItem(PROFILE_KEY, s); } catch(e){}
+  const c = cloud(); if (c) { try { c.setItem(PROFILE_KEY, s, () => {}); } catch(e){} }
+}
+let profileApplied = false;
+async function applyProfile(){
+  if (profileApplied) return; profileApplied = true;
+  const p = await loadProfile(); if (!p) return;
+  let filled = false;
+  const put = (id, v) => { if (v && !$(id).value.trim()) { $(id).value = v; filled = true; } };
+  put("client-name", p.name); put("client-phone", p.phone); put("client-address", p.address);
+  if (p.zone && ZONES.find(z => z.name === p.zone)) { state.zone = p.zone; renderZonesAndPickup(); renderCheckout(); }
+  if (filled) { $("welcome").textContent = t("welcome"); $("welcome").hidden = false; }
+}
+$("cartBar").addEventListener("click", () => { applyProfile(); });
+
 $("confirmBtn").addEventListener("click", async () => {
   if (sending) return;
   if (browserBlocked()){
@@ -1246,6 +1335,12 @@ $("confirmBtn").addEventListener("click", async () => {
   const bad = need.filter(f => !$(f).querySelector("input").value.trim());
   need.forEach(f => $(f).classList.toggle("bad", bad.includes(f)));
   if (bad.length){ haptic.err(); $(bad[0]).querySelector("input").focus(); return; }
+  const fail = (f, key) => { $(f).classList.add("bad"); haptic.err(); toast("😕 " + t(key)); $(f).querySelector("input").focus(); };
+  if (!nameOk($("client-name").value)) return fail("f-name", "err_name");
+  const phoneN = normPhone($("client-phone").value);
+  if (!phoneN) return fail("f-phone", "err_phone");
+  $("client-phone").value = phoneN;
+  if (state.type === "Доставка" && !addressOk($("client-address").value)) return fail("f-address", "err_address");
   if (!todayAllowed()){
     const dv = $("deliv-date").value.toLowerCase(), t = new Date();
     const todayStr = `${String(t.getDate()).padStart(2,"0")}.${String(t.getMonth()+1).padStart(2,"0")}`;
@@ -1264,7 +1359,8 @@ $("confirmBtn").addEventListener("click", async () => {
     name: $("client-name").value.trim(),
     tg_username: normNick($("client-nick").value),
     tg_user_id: tgUser ? tgUser.id : null,
-    phone: $("client-phone").value.trim(),
+    phone: phoneN,
+    comment: $("client-comment").value.trim().slice(0, 300),
     address: state.type === "Доставка" ? $("client-address").value.trim() : `${PICKUP.title}, ${PICKUP.address}`,
     items: Object.entries(cart).map(([id, q]) => { const p = byId(id); return { id: +id, name: p.name, category: p.category, qty: q, price: p.price }; }),
     goods_total: goodsSum(), delivery_fee: deliveryFee(), total: goodsSum() + deliveryFee(),
@@ -1292,6 +1388,8 @@ $("confirmBtn").addEventListener("click", async () => {
     const r = await res.json();
     if (!r.ok) throw Object.assign(new Error(r.error || "error"), { code: r.error });
     haptic.ok(); closeTop(); clearCart();
+    saveProfile({ name: orderData.name, phone: orderData.phone, address: orderData.address, zone: orderData.delivery_zone });
+    $("client-comment").value = "";
     toast(t("order_ok", r.order_id));
     if (inTelegram) setTimeout(() => { try { tg.close(); } catch(e){} }, 3500);
   } catch (e){
