@@ -73,11 +73,11 @@
   .cats-wrap{position:sticky;top:0;z-index:20;margin-top:14px;
     background:rgba(11,13,16,.72);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
     border-bottom:1px solid var(--line);padding-bottom:4px}
-  .cats{display:flex;gap:8px;overflow-x:auto;padding:12px 16px 8px;scrollbar-width:none}
-  .cats::-webkit-scrollbar{display:none}
+  /* категории переносятся на следующую строку, если не влезают — без горизонтальной прокрутки */
+  .cats{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;padding:10px 12px 6px}
   .cat{position:relative;flex:none;display:flex;align-items:center;gap:7px;
-    padding:10px 15px;border-radius:999px;background:var(--surface-solid);border:1px solid var(--line);
-    font-weight:700;font-size:14px;color:#b9bdc5;transition:background .2s,color .2s,transform .2s}
+    padding:8px 13px;border-radius:999px;background:var(--surface-solid);border:1px solid var(--line);
+    font-weight:700;font-size:13.5px;color:#b9bdc5;transition:background .2s,color .2s,transform .2s}
   .cat .em{font-size:16px;line-height:1}
   .cat.active{background:var(--cheese);color:var(--cheese-ink);border-color:transparent;
     box-shadow:0 6px 22px -6px rgba(255,200,58,.55);animation:catPop .35s cubic-bezier(.3,1.6,.5,1)}
@@ -410,6 +410,7 @@ const I18N = {
     err_too_many: "Слишком много заявок подряд. Попробуйте через час или напишите нам.",
     err_generic: "Не получилось отправить. Попробуйте ещё раз.",
     open_bot: "Откройте витрину в нашем Telegram-боте",
+    cart_moved: "Корзина перенесена — проверьте и оформляйте",
     today_cutoff: h => `На сегодня принимаем заказы до ${h}:00 — выберите завтра или позже`,
     order_ok: id => `🔥 Заказ ${id} принят!`, demo_ok: "🔥 Предзаказ отправлен! (демо)",
     pickup_title: "Рядом с кофейней Freeshka", pickup_note: "С кофейней мы никак не связаны — просто удобная точка встречи.",
@@ -437,6 +438,7 @@ const I18N = {
     err_too_many: "Previše porudžbina zaredom. Pokušajte za sat vremena ili nam pišite.",
     err_generic: "Slanje nije uspelo. Pokušajte ponovo.",
     open_bot: "Otvorite prodavnicu u našem Telegram botu",
+    cart_moved: "Korpa je prebačena — proverite i poručite",
     today_cutoff: h => `Za danas primamo porudžbine do ${h}:00 — izaberite sutra ili kasnije`,
     order_ok: id => `🔥 Porudžbina ${id} je primljena!`, demo_ok: "🔥 Porudžbina poslata! (demo)",
     pickup_title: "Pored kafića Freeshka", pickup_note: "Nismo ni na koji način povezani sa kafićem — samo je zgodno mesto za susret.",
@@ -465,6 +467,7 @@ const I18N = {
     err_too_many: "Too many orders in a row. Try again in an hour or message us.",
     err_generic: "Couldn't send. Please try again.",
     open_bot: "Open the shop in our Telegram bot",
+    cart_moved: "Your cart is here — check it and order",
     today_cutoff: h => `Same-day orders close at ${h}:00 — please pick tomorrow or later`,
     order_ok: id => `🔥 Order ${id} received!`, demo_ok: "🔥 Pre-order sent! (demo)",
     pickup_title: "Next to Freeshka café", pickup_note: "We're not affiliated with the café — it's just a handy meeting spot.",
@@ -1042,7 +1045,6 @@ function renderGrid(){
 $("cats").addEventListener("click", e => {
   const b = e.target.closest("[data-cat]"); if (!b || b.dataset.cat === currentCategory) return;
   currentCategory = b.dataset.cat; haptic.soft(); renderCats(); renderGrid();
-  b.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
 });
 
 document.addEventListener("click", e => {
@@ -1236,7 +1238,7 @@ function browserBlocked(){ return !inTelegram && API_URL && CFG.BROWSER_ORDERS =
 $("confirmBtn").addEventListener("click", async () => {
   if (sending) return;
   if (browserBlocked()){
-    if (CFG.BOT_URL) window.open(CFG.BOT_URL, "_blank");
+    if (CFG.BOT_URL) window.open(botLink(), "_blank");
     else toast(t("open_bot"));
     return;
   }
@@ -1301,6 +1303,36 @@ $("confirmBtn").addEventListener("click", async () => {
   }
 });
 
+/* ---- перенос корзины: браузер → Telegram (через startapp) ---- */
+// формат: ru_12x2_15x1  (язык, затем id×кол-во). Telegram пропускает только A-Z a-z 0-9 _ - и до 64 символов
+function cartToParam(){
+  const s = [LANG, ...Object.entries(cart).filter(([, q]) => q > 0).map(([id, q]) => id + "x" + q)].join("_");
+  return s.length <= 64 ? s : null;
+}
+function botLink(){
+  const u = CFG.BOT_URL; if (!u) return "";
+  const p = cartToParam(); if (!p) return u;
+  return u + (u.includes("?") ? "&" : "?") + "startapp=" + p;
+}
+let startCart = null;
+(function readStartParam(){
+  let sp = "";
+  try { sp = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || new URLSearchParams(location.search).get("tgWebAppStartParam") || ""; } catch(e){}
+  if (!/^[a-z]{2}(_\d+x\d+)+$/.test(sp)) return;
+  const [lang, ...rest] = sp.split("_");
+  startCart = { lang, items: rest.map(x => x.split("x").map(Number)).filter(([id, q]) => id > 0 && q > 0 && q < 100) };
+})();
+function applyStartCart(){
+  if (!startCart) return;
+  const sc = startCart; startCart = null;
+  let n = 0;
+  sc.items.forEach(([id, q]) => { if (byId(id)) { cart[id] = q; n++; } });
+  if (!n) return;
+  document.querySelectorAll("[data-ctrl]").forEach(el => el.innerHTML = ctrlHTML(el.dataset.ctrl));
+  renderCats(); updateCartBar(true);
+  toast(t("cart_moved"));
+}
+
 /* ---- каталог из таблицы ---- */
 function applyCatalog(data){
   if (!data || !Array.isArray(data.products) || !data.products.length) return false;
@@ -1349,9 +1381,10 @@ function setLang(l){
 $("langs").addEventListener("click", e => { const b = e.target.closest("[data-lang]"); if (b) setLang(b.dataset.lang); });
 
 /* ---- старт ---- */
+if (startCart && LANGS.includes(startCart.lang) && startCart.lang !== LANG){ LANG = startCart.lang; try { localStorage.setItem("ff_lang", LANG); } catch(e){} }
 applyStatic();
 renderCats(); renderGrid(); updateCartBar(false); renderZonesAndPickup();
-loadCatalog();
+loadCatalog().finally(applyStartCart);
 Logo.start();
 Floaters.start();
 </script>
