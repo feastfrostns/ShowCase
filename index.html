@@ -412,7 +412,7 @@ const I18N = {
     open_bot: "Откройте витрину в нашем Telegram-боте",
     cart_moved: "Корзина перенесена — проверьте и оформляйте",
     today_cutoff: h => `На сегодня принимаем заказы до ${h}:00 — выберите завтра или позже`,
-    order_ok: id => `🔥 Заказ ${id} принят!`, demo_ok: "🔥 Предзаказ отправлен! (демо)",
+    order_ok: id => `🧾 Заявка ${id} отправлена! Ответим в чате с ботом`, demo_ok: "🔥 Предзаказ отправлен! (демо)",
     pickup_title: "Рядом с кофейней Freeshka", pickup_note: "С кофейней мы никак не связаны — просто удобная точка встречи.",
     zones: { "Нови-Сад": "Нови-Сад", "Пригород": "Пригород" },
     cats: {}, pcs: "шт", gram: "г",
@@ -440,7 +440,7 @@ const I18N = {
     open_bot: "Otvorite prodavnicu u našem Telegram botu",
     cart_moved: "Korpa je prebačena — proverite i poručite",
     today_cutoff: h => `Za danas primamo porudžbine do ${h}:00 — izaberite sutra ili kasnije`,
-    order_ok: id => `🔥 Porudžbina ${id} je primljena!`, demo_ok: "🔥 Porudžbina poslata! (demo)",
+    order_ok: id => `🧾 Porudžbina ${id} je poslata! Odgovorićemo u četu sa botom`, demo_ok: "🔥 Porudžbina poslata! (demo)",
     pickup_title: "Pored kafića Freeshka", pickup_note: "Nismo ni na koji način povezani sa kafićem — samo je zgodno mesto za susret.",
     zones: { "Нови-Сад": "Novi Sad", "Пригород": "Okolina" },
     cats: { "Котлеты": "Pljeskavice", "Фрикадельки": "Ćuftice", "Блины": "Palačinke", "Запеканка": "Poslastice od sira" },
@@ -469,7 +469,7 @@ const I18N = {
     open_bot: "Open the shop in our Telegram bot",
     cart_moved: "Your cart is here — check it and order",
     today_cutoff: h => `Same-day orders close at ${h}:00 — please pick tomorrow or later`,
-    order_ok: id => `🔥 Order ${id} received!`, demo_ok: "🔥 Pre-order sent! (demo)",
+    order_ok: id => `🧾 Order ${id} sent! We'll reply in the bot chat`, demo_ok: "🔥 Pre-order sent! (demo)",
     pickup_title: "Next to Freeshka café", pickup_note: "We're not affiliated with the café — it's just a handy meeting spot.",
     zones: { "Нови-Сад": "Novi Sad", "Пригород": "Suburbs" },
     cats: { "Котлеты": "Patties", "Фрикадельки": "Meatballs", "Блины": "Crepes", "Запеканка": "Cottage cheese bakes" },
@@ -1293,7 +1293,7 @@ $("confirmBtn").addEventListener("click", async () => {
     if (!r.ok) throw Object.assign(new Error(r.error || "error"), { code: r.error });
     haptic.ok(); closeTop(); clearCart();
     toast(t("order_ok", r.order_id));
-    if (inTelegram) setTimeout(() => { try { tg.close(); } catch(e){} }, 2200);
+    if (inTelegram) setTimeout(() => { try { tg.close(); } catch(e){} }, 3500);
   } catch (e){
     haptic.err();
     toast("😕 " + (ERR_TEXT[e.code] || t("err_generic")));
