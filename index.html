@@ -472,7 +472,7 @@ const I18N = {
     order_ok: id => `🔥 Order ${id} received!`, demo_ok: "🔥 Pre-order sent! (demo)",
     pickup_title: "Next to Freeshka café", pickup_note: "We're not affiliated with the café — it's just a handy meeting spot.",
     zones: { "Нови-Сад": "Novi Sad", "Пригород": "Suburbs" },
-    cats: { "Котлеты": "Patties", "Фрикадельки": "Meatballs", "Блины": "Crêpes", "Запеканка": "Cottage cheese bakes" },
+    cats: { "Котлеты": "Patties", "Фрикадельки": "Meatballs", "Блины": "Crepes", "Запеканка": "Cottage cheese bakes" },
     pcs: "pcs", gram: "g",
   },
 };
@@ -514,17 +514,17 @@ const COOK = {
     tip: { ru: "Подавайте с любимым гарниром, соусом или свежими овощами.", sr: "Poslužite uz omiljeni prilog, sos ili sveže povrće.", en: "Serve with your favourite side, sauce or fresh vegetables." },
   },
   bliny: {
-    title: { ru: "Блины", sr: "Palačinke", en: "Crêpes" },
+    title: { ru: "Блины", sr: "Palačinke", en: "Crepes" },
     chips: [["pan", { ru: "Сковорода или духовка", sr: "Tiganj ili rerna", en: "Pan or oven" }], ["snow", { ru: "Не размораживать", sr: "Bez odmrzavanja", en: "Cook from frozen" }]],
     blocks: [
       { head: ["pan", { ru: "На сковороде · 5–6 мин", sr: "U tiganju · 5–6 min", en: "In a pan · 5–6 min" }], steps: {
         ru: ["Разогрейте сковороду на среднем огне, при необходимости слегка смажьте маслом.", "Выложите замороженные блины и обжаривайте по 2–3 минуты с каждой стороны до золотистой корочки."],
         sr: ["Zagrejte tiganj na srednjoj temperaturi i po potrebi ga blago premažite uljem.", "Stavite zamrznute palačinke i pržite po 2–3 minuta sa svake strane, dok ne dobiju zlatnu koricu."],
-        en: ["Heat a pan over medium heat and lightly oil it if needed.", "Add the frozen crêpes and fry for 2–3 minutes per side until golden."] } },
+        en: ["Heat a pan over medium heat and lightly oil it if needed.", "Add the frozen crepes and fry for 2–3 minutes per side until golden."] } },
       { head: ["oven", { ru: "В духовке · 15–20 мин", sr: "U rerni · 15–20 min", en: "In the oven · 15–20 min" }], steps: {
         ru: ["Разогрейте духовку до 180 °C.", "Выложите блины в форму или на противень с пергаментом и выпекайте 15–20 минут."],
         sr: ["Zagrejte rernu na 180 °C.", "Stavite palačinke u posudu ili na pleh obložen papirom za pečenje i pecite 15–20 minuta."],
-        en: ["Preheat the oven to 180 °C.", "Place the crêpes in a dish or on a lined tray and bake for 15–20 minutes."] } },
+        en: ["Preheat the oven to 180 °C.", "Place the crepes in a dish or on a lined tray and bake for 15–20 minutes."] } },
     ],
     tip: { ru: "Подавайте горячими со сметаной, вареньем или любимым соусом.", sr: "Poslužite tople, uz pavlaku, džem ili omiljeni sos.", en: "Serve hot with sour cream, jam or your favourite sauce." },
   },
@@ -952,11 +952,11 @@ const FALLBACK_PRODUCTS = [
   { id: 6, name_sr: "Medići (za decu)", name_en: "Teddy bears (kids)", desc_sr: "Mini pljeskavice za decu.", desc_en: "Mini patties for kids.", category: "Котлеты", name: "Мишки (детские)", price: 550, desc: "Детские мини-котлетки.", weight: "", images: ["images/p6_1.webp", "images/p6_2.webp", "images/p6_3.webp"] },
   { id: 7, name_sr: "Klasične pileće", name_en: "Classic chicken", desc_sr: "Pileće ćuftice.", desc_en: "Chicken meatballs.", category: "Фрикадельки", name: "Куриные классические", price: 700, desc: "Куриные фрикадельки.", weight: "500 г", images: ["images/p7_1.webp", "images/p7_2.webp", "images/p7_3.webp"] },
   { id: 8, name_sr: "Pileće sa povrćem", name_en: "Chicken & veggie", desc_sr: "Ćuftice sa povrćem.", desc_en: "Meatballs with vegetables.", category: "Фрикадельки", name: "Куриные с овощами", price: 800, desc: "Фрикадельки с овощами.", weight: "500 г", images: ["images/p8_1.webp", "images/p8_2.webp", "images/p8_3.webp"] },
-  { id: 9, name_sr: "Sir i šunka", name_en: "Cheese & ham", desc_sr: "Palačinke sa šunkom i sirom.", desc_en: "Crêpes with ham and cheese.", category: "Блины", name: "Сыр + Ветчина", price: 1000, desc: "Блинчики с ветчиной и сыром.", weight: "8 шт · 720 г", ready: ["images/p9_1.webp", "images/p9_2.webp"], images: ["images/p9_3.webp"] },
-  { id: 10, name_sr: "Žulijen", name_en: "Julienne", desc_sr: "Palačinke sa piletinom i pečurkama.", desc_en: "Crêpes with chicken and mushrooms.", category: "Блины", name: "Жульен", price: 1000, desc: "Блинчики с курицей и грибами.", weight: "8 шт · 720 г", ready: ["images/p10_1.webp", "images/p10_2.webp"], images: ["images/p10_3.webp"] },
-  { id: 11, name_sr: "Jabuka i cimet", name_en: "Apple & cinnamon", desc_sr: "Palačinke sa jabukom i cimetom.", desc_en: "Crêpes with apple and cinnamon.", category: "Блины", name: "Яблоко + Корица", price: 850, desc: "Блины с яблоком и корицей.", weight: "8 шт · 720 г", ready: ["images/p11_1.webp", "images/p11_2.webp"], images: ["images/p11_3.webp"] },
-  { id: 12, name_sr: "Sveži sir", name_en: "Cottage cheese", desc_sr: "Palačinke sa svežim sirom.", desc_en: "Crêpes with cottage cheese.", category: "Блины", name: "Творог", price: 850, desc: "Блинчики с творогом.", weight: "8 шт · 720 г", ready: ["images/p12_1.webp", "images/p12_2.webp"], images: ["images/p12_3.webp"] },
-  { id: 13, name_sr: "Bez nadeva (kom)", name_en: "Plain (each)", desc_sr: "Tanke palačinke (1 kom).", desc_en: "Thin crêpes (1 pc).", category: "Блины", name: "БЕЗ начинки (шт)", price: 35, desc: "Тонкие блинчики (1 шт).", weight: "1 шт", images: ["images/p13_1.webp", "images/p13_2.webp", "images/p13_3.webp"] },
+  { id: 9, name_sr: "Sir i šunka", name_en: "Cheese & ham", desc_sr: "Palačinke sa šunkom i sirom.", desc_en: "Crepes with ham and cheese.", category: "Блины", name: "Сыр + Ветчина", price: 1000, desc: "Блинчики с ветчиной и сыром.", weight: "8 шт · 720 г", ready: ["images/p9_1.webp", "images/p9_2.webp"], images: ["images/p9_3.webp"] },
+  { id: 10, name_sr: "Žulijen", name_en: "Julienne", desc_sr: "Palačinke sa piletinom i pečurkama.", desc_en: "Crepes with chicken and mushrooms.", category: "Блины", name: "Жульен", price: 1000, desc: "Блинчики с курицей и грибами.", weight: "8 шт · 720 г", ready: ["images/p10_1.webp", "images/p10_2.webp"], images: ["images/p10_3.webp"] },
+  { id: 11, name_sr: "Jabuka i cimet", name_en: "Apple & cinnamon", desc_sr: "Palačinke sa jabukom i cimetom.", desc_en: "Crepes with apple and cinnamon.", category: "Блины", name: "Яблоко + Корица", price: 850, desc: "Блины с яблоком и корицей.", weight: "8 шт · 720 г", ready: ["images/p11_1.webp", "images/p11_2.webp"], images: ["images/p11_3.webp"] },
+  { id: 12, name_sr: "Sveži sir", name_en: "Cottage cheese", desc_sr: "Palačinke sa svežim sirom.", desc_en: "Crepes with cottage cheese.", category: "Блины", name: "Творог", price: 850, desc: "Блинчики с творогом.", weight: "8 шт · 720 г", ready: ["images/p12_1.webp", "images/p12_2.webp"], images: ["images/p12_3.webp"] },
+  { id: 13, name_sr: "Bez nadeva (kom)", name_en: "Plain (each)", desc_sr: "Tanke palačinke (1 kom).", desc_en: "Thin crepes (1 pc).", category: "Блины", name: "БЕЗ начинки (шт)", price: 35, desc: "Тонкие блинчики (1 шт).", weight: "1 шт", images: ["images/p13_1.webp", "images/p13_2.webp", "images/p13_3.webp"] },
   { id: 14, name_sr: "Klasična", name_en: "Classic", desc_sr: "Zapečena poslastica od svežeg sira.", desc_en: "Baked cottage cheese dessert.", category: "Запеканка", name: "Творог Классич", price: 600, desc: "Творожная запеканка.", weight: "500 г", images: [] },
   { id: 15, name_sr: "Sa višnjama", name_en: "With sour cherries", desc_sr: "Poslastica od svežeg sira sa višnjama.", desc_en: "Cottage cheese bake with sour cherries.", category: "Запеканка", name: "Творог + Вишня", price: 650, desc: "Запеканка с вишней.", weight: "500 г", ready: ["images/p15_1.webp", "images/p15_2.webp", "images/p15_3.webp"], images: [] }
 ];
