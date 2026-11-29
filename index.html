@@ -1008,7 +1008,7 @@ const FALLBACK_PRODUCTS = [
   { id: 15, name_sr: "Sa višnjama", name_en: "With sour cherries", desc_sr: "Poslastica od svežeg sira sa višnjama.", desc_en: "Cottage cheese bake with sour cherries.", category: "Запеканка", name: "Творог + Вишня", price: 650, desc: "Запеканка с вишней.", weight: "500 г", ready: ["images/p15_1.webp", "images/p15_2.webp", "images/p15_3.webp"], images: [] }
 ];
 const CFG = window.FF_CONFIG || {};
-const API_URL = new URLSearchParams(location.search).get("api") || CFG.API_URL || "";
+const API_URL = CFG.API_URL || "";   // только из config.js: подмена через ?api= в ссылке закрыта
 // эмодзи категорий: если категории нет в списке — берётся 🍽 (или эмодзи в начале названия категории в таблице)
 const CAT_EMOJI = Object.assign({ "Котлеты": "🥩", "Фрикадельки": "🧆", "Блины": "🥞", "Запеканка": "🍰", "Пельмени": "🥟", "Вареники": "🥟", "Супы": "🍲", "Десерты": "🍰", "Наборы": "🎁" }, CFG.CAT_EMOJI || {});
 const catEmoji = c => CAT_EMOJI[c] || ((c.match(/^\p{Extended_Pictographic}/u) || [])[0]) || "🍽";
