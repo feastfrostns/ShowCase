@@ -162,6 +162,10 @@
   .line .stepper button{height:34px;width:28px}
   .totals{border-top:1px dashed var(--line-2);padding-top:10px;margin-bottom:16px;font-size:13.5px;color:var(--muted);font-weight:600}
   .totals div{display:flex;justify-content:space-between;padding:3px 0}
+  .totals .free-hint{display:block;margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(255,200,80,.08);border:1px solid rgba(255,200,80,.3);color:var(--text);font-size:13.5px;font-weight:700}
+  .totals .free-hint.ok{background:rgba(80,200,120,.1);border-color:rgba(80,200,120,.4)}
+  .free-hint i{display:block;height:6px;margin-top:8px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden}
+  .free-hint i b{display:block;height:100%;background:var(--cheese);border-radius:4px}
   .totals .grand{color:var(--text);font-size:16px;font-weight:800;padding-top:6px}
   .totals .grand b{font-family:var(--display)}
 
@@ -418,7 +422,7 @@ const I18N = {
     err_name: "Как к вам обращаться? Укажите имя.",
     welcome: "👋 С возвращением! Заполнили данные с прошлого заказа — проверьте, всё ли верно.",
     confirm: "Подтвердить", cancel: "Отмена", sending: "Отправляем…", tg_only: "Оформить можно в Telegram ↗",
-    goods: "Товары", delivery_line: "Доставка", free: "бесплатно", total: "Итого",
+    goods: "Товары", delivery_line: "Доставка", free: "бесплатно", free_from: n => `бесплатно от ${n}`, free_left: n => `Добавьте ещё на ${n} RSD — и доставка будет бесплатной`, free_ok: n => `Доставка бесплатная — заказ от ${n} RSD`, bar_left: n => `ещё ${n} RSD до бесплатной доставки`, bar_free: "доставка бесплатно 🎉", total: "Итого",
     cap_ready: "Готовое блюдо", cap_frozen: "Так выглядит в заморозке", cap_info: "Описание и состав", cap_cook: "Как приготовить",
     composition: "Состав", kbju: "КБЖУ на 100 г", kcal: "ккал", prot: "белки", fat: "жиры", carb: "углеводы", soon: "Скоро добавим",
     items: n => { const m = n % 10, h = n % 100; return `${n} ${m === 1 && h !== 11 ? "позиция" : m >= 2 && m <= 4 && (h < 12 || h > 14) ? "позиции" : "позиций"}`; },
@@ -453,7 +457,7 @@ const I18N = {
     err_name: "Kako da vam se obraćamo? Unesite ime.",
     welcome: "👋 Dobro došli ponovo! Popunili smo podatke iz prošle porudžbine — proverite da li je sve tačno.",
     confirm: "Potvrdi", cancel: "Otkaži", sending: "Šaljemo…", tg_only: "Poručivanje je moguće u Telegramu ↗",
-    goods: "Proizvodi", delivery_line: "Dostava", free: "besplatno", total: "Ukupno",
+    goods: "Proizvodi", delivery_line: "Dostava", free: "besplatno", free_from: n => `besplatno od ${n}`, free_left: n => `Dodajte još za ${n} RSD — i dostava je besplatna`, free_ok: n => `Dostava je besplatna — porudžbina od ${n} RSD`, bar_left: n => `još ${n} RSD do besplatne dostave`, bar_free: "dostava besplatna 🎉", total: "Ukupno",
     cap_ready: "Gotovo jelo", cap_frozen: "Ovako izgleda zamrznuto", cap_info: "Opis i sastav", cap_cook: "Način pripreme",
     composition: "Sastav", kbju: "Nutritivne vrednosti na 100 g", kcal: "kcal", prot: "proteini", fat: "masti", carb: "UH", soon: "Uskoro",
     items: n => { const m = n % 10, h = n % 100; return `${n} ${m === 1 && h !== 11 ? "proizvod" : "proizvoda"}`; },
@@ -489,7 +493,7 @@ const I18N = {
     err_name: "What should we call you? Enter your name.",
     welcome: "👋 Welcome back! We filled in your details from last time — please check they're correct.",
     confirm: "Confirm", cancel: "Cancel", sending: "Sending…", tg_only: "Order in Telegram ↗",
-    goods: "Items", delivery_line: "Delivery", free: "free", total: "Total",
+    goods: "Items", delivery_line: "Delivery", free: "free", free_from: n => `free from ${n}`, free_left: n => `Add ${n} RSD more — and delivery is free`, free_ok: n => `Free delivery — order of ${n} RSD or more`, bar_left: n => `${n} RSD more for free delivery`, bar_free: "free delivery 🎉", total: "Total",
     cap_ready: "Ready dish", cap_frozen: "How it looks frozen", cap_info: "Description & ingredients", cap_cook: "How to cook",
     composition: "Ingredients", kbju: "Nutrition per 100 g", kcal: "kcal", prot: "protein", fat: "fat", carb: "carbs", soon: "Coming soon",
     items: n => `${n} ${n === 1 ? "item" : "items"}`,
@@ -999,7 +1003,7 @@ const API_URL = new URLSearchParams(location.search).get("api") || CFG.API_URL |
 const CAT_EMOJI = Object.assign({ "Котлеты": "🥩", "Фрикадельки": "🧆", "Блины": "🥞", "Запеканка": "🍰", "Пельмени": "🥟", "Вареники": "🥟", "Супы": "🍲", "Десерты": "🍰", "Наборы": "🎁" }, CFG.CAT_EMOJI || {});
 const catEmoji = c => CAT_EMOJI[c] || ((c.match(/^\p{Extended_Pictographic}/u) || [])[0]) || "🍽";
 const catLabel = c => trCat(c);
-let ZONES = [{ name: "Нови-Сад", fee: 0 }, { name: "Пригород", fee: 350 }];
+let ZONES = [{ name: "Нови-Сад", fee: 350, free_from: 2000 }, { name: "Пригород", fee: 350 }];
 let PICKUP = { title: "Рядом с кофейней Freeshka", address: "Bulevar oslobođenja 94, Novi Sad",
   note: "С кофейней мы никак не связаны — просто удобная точка встречи.",
   map: "https://www.google.com/maps/search/?api=1&query=45.2469744,19.839275", lat: 45.2469744, lng: 19.839275 };
@@ -1100,13 +1104,19 @@ function changeQty(id, d, fromEl){
 /* ---- корзина ---- */
 const totalCount = () => Object.values(cart).reduce((a, b) => a + b, 0);
 const goodsSum = () => Object.entries(cart).reduce((s, [id, q]) => s + byId(id).price * q, 0);
-const deliveryFee = () => state.type === "Доставка" ? ((ZONES.find(z => z.name === state.zone) || ZONES[0]).fee || 0) : 0;
+const curZone = () => ZONES.find(z => z.name === state.zone) || ZONES[0];
+const zoneFee = (z, goods) => (z.free_from && goods >= z.free_from) ? 0 : (z.fee || 0);
+const deliveryFee = () => state.type === "Доставка" ? zoneFee(curZone(), goodsSum()) : 0;
+// сколько не хватает до бесплатной доставки (0 — уже бесплатно, null — в этой зоне платно всегда)
+const toFree = () => { const z = curZone(); return z.free_from ? Math.max(0, z.free_from - goodsSum()) : null; };
 
 function updateCartBar(bump){
   const bar = $("cartBar"), n = totalCount();
   bar.hidden = !n; if (!n) return;
   $("cartCount").textContent = n;
   $("cartSum").textContent = `${fmt(goodsSum())} RSD`;
+  const left = toFree(), sub = bar.querySelector("[data-i18n=order_sub]");
+  if (sub) sub.textContent = left === null ? t("order_sub") : left > 0 ? t("bar_left", fmt(left)) : t("bar_free");
   if (bump){ bar.classList.remove("bump"); void bar.offsetWidth; bar.classList.add("bump"); }
 }
 function flyToCart(el){
@@ -1183,14 +1193,23 @@ $("gPrev").onclick = () => go(-1); $("gNext").onclick = () => go(1);
 })();
 
 /* ---- оформление ---- */
+function freeHint(){
+  if (state.type !== "Доставка") return "";
+  const left = toFree(); if (left === null) return "";
+  const z = curZone(), pct = Math.min(100, Math.round(goodsSum() / z.free_from * 100));
+  return left > 0
+    ? `<div class="free-hint"><span>🚚 ${esc(t("free_left", fmt(left)))}</span><i><b style="width:${pct}%"></b></i></div>`
+    : `<div class="free-hint ok"><span>🎉 ${esc(t("free_ok", fmt(z.free_from)))}</span></div>`;
+}
 function renderCheckout(){
+  renderZoneButtons();
   $("lines").innerHTML = Object.entries(cart).map(([id, q]) => { const p = byId(id);
     return `<div class="line"><img src="${coverOf(p) ? esc(imgUrl(coverOf(p))) : ""}" alt="" onerror="this.style.visibility='hidden'"><div class="nm">${esc(tr(p, "name"))}<small>${esc(catLabel(p.category))} · ${fmt(p.price)} RSD</small></div>
       <div class="ctrl" data-ctrl="${id}">${ctrlHTML(id)}</div></div>`; }).join("");
   const g = goodsSum(), f = deliveryFee();
   $("totals").innerHTML = `<div><span>${esc(t("goods"))}</span><span>${fmt(g)} RSD</span></div>
     ${state.type === "Доставка" ? `<div><span>${esc(t("delivery_line"))} (${esc(trZone(state.zone))})</span><span>${f ? fmt(f) + " RSD" : esc(t("free"))}</span></div>` : ""}
-    <div class="grand"><span>${esc(t("total"))}</span><b>${fmt(g + f)} RSD</b></div>`;
+    <div class="grand"><span>${esc(t("total"))}</span><b>${fmt(g + f)} RSD</b></div>${freeHint()}`;
   $("confirmBtn").textContent = SHOP_CLOSED ? t("closed_btn") : browserBlocked() ? t("tg_only") : `${t("confirm")} · ${fmt(g + f)} RSD`;
   $("confirmBtn").classList.toggle("off", SHOP_CLOSED);
   $("zoneField").style.display = $("f-address").style.display = state.type === "Доставка" ? "" : "none";
@@ -1203,9 +1222,12 @@ function bindSeg(id, key){
 }
 bindSeg("segType", "type"); bindSeg("segZone", "zone");
 $("mapBtn").addEventListener("click", () => { haptic.tap(); if (inTelegram) tg.openLink(PICKUP.map); else window.open(PICKUP.map, "_blank"); });
+function renderZoneButtons(){
+  $("segZone").innerHTML = ZONES.map(z => `<button data-val="${esc(z.name)}" class="${z.name === state.zone ? "on" : ""}">${esc(trZone(z.name))}<small>${zoneFee(z, goodsSum()) ? fmt(z.fee) + " RSD" : esc(t("free"))}${z.free_from && goodsSum() < z.free_from ? " · " + esc(t("free_from", fmt(z.free_from))) : ""}</small></button>`).join("");
+}
 function renderZonesAndPickup(){
   if (!ZONES.find(z => z.name === state.zone)) state.zone = ZONES[0].name;
-  $("segZone").innerHTML = ZONES.map(z => `<button data-val="${esc(z.name)}" class="${z.name === state.zone ? "on" : ""}">${esc(trZone(z.name))}<small>${z.fee ? fmt(z.fee) + " RSD" : esc(t("free"))}</small></button>`).join("");
+  renderZoneButtons();
   $("pickupTitle").textContent = "📍 " + (LANG === "ru" ? PICKUP.title : t("pickup_title"));
   $("pickupAddr").textContent = PICKUP.address;
   $("pickupNote").textContent = LANG === "ru" ? (PICKUP.note || "") : t("pickup_note");
