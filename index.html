@@ -1026,15 +1026,23 @@ function withCook(p){
   return { ...p, ready, frozen, cook: rule ? rule[1] : "", kbju: p.kbju || null, composition: p.composition || "" };
 }
 // Слайды карусели: 1) готовое блюдо 2) как выглядит замороженным 3) описание, состав, КБЖУ 4) как готовить
+// Ровно 4 слайда: готовое блюдо · в заморозке · описание/состав/КБЖУ · как приготовить.
+// Из таблицы берём только первое фото каждого вида. Если «готовое» фото уже есть у товара выше
+// по каталогу (одно фото на два товара) — у этого товара первым идёт «в заморозке», чтобы карточки не повторялись.
+function readyIsDup(p){
+  const r = p.ready[0]; if (!r) return false;
+  return products.some(q => q !== p && q.ready[0] === r && products.indexOf(q) < products.indexOf(p));
+}
 function slidesOf(p){
+  const ready = p.ready[0] ? [{ type: "img", src: imgUrl(p.ready[0]), cap: "cap_ready" }] : [];
+  const frozen = p.frozen[0] ? [{ type: "img", src: imgUrl(p.frozen[0]), cap: "cap_frozen" }] : [];
   return [
-    ...p.ready.map(f => ({ type: "img", src: imgUrl(f), cap: "cap_ready" })),
-    ...p.frozen.map(f => ({ type: "img", src: imgUrl(f), cap: "cap_frozen" })),
+    ...(readyIsDup(p) ? [...frozen, ...ready] : [...ready, ...frozen]),
     { type: "info", cap: "cap_info" },
     ...(p.cook && COOK[p.cook] ? [{ type: "cook", cap: "cap_cook" }] : []),
   ];
 }
-const coverOf = p => p.ready[0] || p.frozen[0] || "";
+const coverOf = p => (readyIsDup(p) ? (p.frozen[0] || p.ready[0]) : (p.ready[0] || p.frozen[0])) || "";
 let products = FALLBACK_PRODUCTS.map(withCook);
 const esc = v => String(v == null ? "" : v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const imgUrl = f => /^(https?:)?\/\//.test(f) || f.startsWith("images/") || f.startsWith("data:") ? f : "images/" + f;
