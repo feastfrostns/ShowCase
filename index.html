@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>FeastFrost — Нови-Сад</title>
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script>/* config.js грузим всегда свежим, без кэша браузера */document.write('<script src="config.js?t='+Date.now()+'"><\/script>');</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -176,6 +179,7 @@
   .field input:focus{border-color:var(--cheese)}
   .field textarea{width:100%;padding:12px 14px;border-radius:13px;background:#0e1014;border:1px solid var(--line-2);color:inherit;font:inherit;font-size:15px;resize:vertical;min-height:52px;outline:none}
   .field textarea:focus{border-color:var(--cheese)}
+  .promo-banner{margin:4px 0 12px;padding:10px 14px;border-radius:14px;background:rgba(80,200,120,.1);border:1px solid rgba(80,200,120,.4);font-weight:700;font-size:13.5px;line-height:1.4;text-align:center}
   .deliv-banner{margin:4px 0 12px;padding:10px 14px;border-radius:14px;background:rgba(255,200,80,.08);border:1px solid rgba(255,200,80,.3);font-weight:700;font-size:13.5px;line-height:1.4;text-align:center}
   .day-note{display:block;margin-top:8px;font-size:12.5px;color:var(--muted);font-weight:600;line-height:1.4}
   .closed-banner{margin:4px 0 12px;padding:12px 14px;border-radius:14px;background:rgba(229,72,77,.12);border:1px solid rgba(229,72,77,.45);font-weight:700;font-size:14px;line-height:1.4;text-align:center;white-space:pre-line}
@@ -282,6 +286,7 @@
 
   <div class="closed-banner" id="closedBanner" hidden></div>
   <div class="deliv-banner" id="delivBanner" hidden></div>
+  <div class="promo-banner" id="promoBanner" hidden></div>
   <div class="cats-wrap"><nav class="cats" id="cats"></nav></div>
   <div class="sec-head"><h2 id="secTitle"></h2><span id="secCount"></span></div>
   <main class="grid" id="grid"></main>
@@ -361,6 +366,7 @@
     </div>
 
     <div class="welcome" id="welcome" data-i18n="welcome" hidden></div>
+    <div class="promo-banner" id="promoCheckout" hidden></div>
     <div class="notice" data-i18n-html="notice"></div>
 
     <button class="btn-main" id="confirmBtn">Подтвердить</button>
@@ -414,7 +420,7 @@ const I18N = {
     get_way: "Способ получения", delivery: "🚚 Доставка", pickup: "🏃 Самовывоз",
     where_pick: "Где забрать", open_maps: "Открыть в картах ↗", zone: "Зона доставки",
     date: "Дата получения", date_ph: "Выберите или впишите дату",
-    today: "Сегодня", tomorrow: "Завтра", after: "Послезавтра", wd: ["вс","пн","вт","ср","чт","пт","сб"], date_pick: "Выберите день доставки", day_note: "Нужен другой день? Напишите в комментарии — всё возможно, стоит только захотеть 🚀", deliv_days: s => `Доставка: ${s}`, deliv_next: s => `ближайшая — ${s}`, err_day: "Выберите день доставки", err_bad_day: "В этот день мы не возим — выберите другой день или напишите в комментарии",
+    today: "Сегодня", tomorrow: "Завтра", after: "Послезавтра", wd: ["вс","пн","вт","ср","чт","пт","сб"], date_pick: "Выберите день доставки", day_note: "Нужен другой день? Напишите в комментарии — всё возможно, стоит только захотеть 🚀", deliv_days: s => `Доставка: ${s}`, deliv_next: s => `ближайшая — ${s}`, err_day: "Выберите день доставки", promo_banner: n => `Скидка ${n}% на первый заказ`, promo_checkout: n => `Первый заказ у нас? Скидка ${n}% — посчитаем при подтверждении`, err_bad_day: "В этот день мы не возим — выберите другой день или напишите в комментарии",
     time: "Время", time_ph: "Выберите или впишите время",
     name: "Имя", name_ph: "Как обращаться", nick: "Ник в Telegram", phone: "Телефон",
     address: "Адрес доставки", address_ph: "Улица, дом, кв",
@@ -449,7 +455,7 @@ const I18N = {
     get_way: "Način preuzimanja", delivery: "🚚 Dostava", pickup: "🏃 Lično preuzimanje",
     where_pick: "Gde preuzeti", open_maps: "Otvori u mapama ↗", zone: "Zona dostave",
     date: "Datum", date_ph: "Izaberite ili upišite datum",
-    today: "Danas", tomorrow: "Sutra", after: "Prekosutra", wd: ["ned","pon","uto","sre","čet","pet","sub"], date_pick: "Izaberite dan dostave", day_note: "Treba vam drugi dan? Napišite u komentaru — sve je moguće, samo treba poželeti 🚀", deliv_days: s => `Dostava: ${s}`, deliv_next: s => `najbliža — ${s}`, err_day: "Izaberite dan dostave", err_bad_day: "Tog dana ne dostavljamo — izaberite drugi dan ili napišite u komentaru",
+    today: "Danas", tomorrow: "Sutra", after: "Prekosutra", wd: ["ned","pon","uto","sre","čet","pet","sub"], date_pick: "Izaberite dan dostave", day_note: "Treba vam drugi dan? Napišite u komentaru — sve je moguće, samo treba poželeti 🚀", deliv_days: s => `Dostava: ${s}`, deliv_next: s => `najbliža — ${s}`, err_day: "Izaberite dan dostave", promo_banner: n => `Popust ${n}% na prvu porudžbinu`, promo_checkout: n => `Prva porudžbina kod nas? Popust ${n}% — obračunaćemo pri potvrdi`, err_bad_day: "Tog dana ne dostavljamo — izaberite drugi dan ili napišite u komentaru",
     time: "Vreme", time_ph: "Izaberite ili upišite vreme",
     name: "Ime", name_ph: "Kako da vam se obraćamo", nick: "Telegram nalog", phone: "Telefon",
     address: "Adresa za dostavu", address_ph: "Ulica, broj, stan",
@@ -485,7 +491,7 @@ const I18N = {
     get_way: "How to get it", delivery: "🚚 Delivery", pickup: "🏃 Pickup",
     where_pick: "Pickup point", open_maps: "Open in Maps ↗", zone: "Delivery zone",
     date: "Date", date_ph: "Pick or type a date",
-    today: "Today", tomorrow: "Tomorrow", after: "Day after", wd: ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"], date_pick: "Pick a delivery day", day_note: "Need another day? Write it in the comment — anything is possible if you really want it 🚀", deliv_days: s => `Delivery: ${s}`, deliv_next: s => `next — ${s}`, err_day: "Please pick a delivery day", err_bad_day: "We don't deliver on that day — pick another day or write in the comment",
+    today: "Today", tomorrow: "Tomorrow", after: "Day after", wd: ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"], date_pick: "Pick a delivery day", day_note: "Need another day? Write it in the comment — anything is possible if you really want it 🚀", deliv_days: s => `Delivery: ${s}`, deliv_next: s => `next — ${s}`, err_day: "Please pick a delivery day", promo_banner: n => `${n}% off your first order`, promo_checkout: n => `First order with us? ${n}% off — applied when we confirm`, err_bad_day: "We don't deliver on that day — pick another day or write in the comment",
     time: "Time", time_ph: "Pick or type a time",
     name: "Name", name_ph: "Your name", nick: "Telegram username", phone: "Phone",
     address: "Delivery address", address_ph: "Street, building, apt",
@@ -1519,6 +1525,14 @@ function applyStartCart(){
 }
 
 /* ---- каталог из таблицы ---- */
+/* ---- скидка на первый заказ: только обещание, считает и подтверждает админ ---- */
+let FIRST_DISC = 0;
+function renderPromo(){
+  const show = FIRST_DISC > 0 && !SHOP_CLOSED;
+  const b = $("promoBanner"), c = $("promoCheckout");
+  if (b){ b.hidden = !show; b.textContent = show ? "🎁 " + t("promo_banner", FIRST_DISC) : ""; }
+  if (c){ c.hidden = !show; c.textContent = show ? "🎁 " + t("promo_checkout", FIRST_DISC) : ""; }
+}
 /* ---- рубильник: приём заказов закрыт (лист НАСТРОЙКИ в витринной таблице) ---- */
 let SHOP_CLOSED = false, CLOSED_MSG = "";
 function closedText(){ return CLOSED_MSG || t("err_closed"); }
@@ -1526,6 +1540,7 @@ function renderClosed(){
   const b = $("closedBanner"); if (!b) return;
   b.hidden = !SHOP_CLOSED; b.textContent = SHOP_CLOSED ? "⛔ " + closedText() : "";
   if (typeof renderDelivBanner === "function") renderDelivBanner();
+  if (typeof renderPromo === "function") renderPromo();
 }
 function applyCatalog(data){
   if (!data || !Array.isArray(data.products) || !data.products.length) return false;
@@ -1534,6 +1549,7 @@ function applyCatalog(data){
   if (Array.isArray(data.zones) && data.zones.length) ZONES = data.zones;
   if (data.pickup) PICKUP = Object.assign({}, PICKUP, data.pickup);
   SHOP_CLOSED = !!data.closed; CLOSED_MSG = data.closed_msg || ""; renderClosed();
+  FIRST_DISC = Number(data.first_discount) || 0; renderPromo();
   if (data.delivery){ DELIVERY = { days: Array.isArray(data.delivery.days) ? data.delivery.days : [], cutoff: Number(data.delivery.cutoff) || 12 }; TODAY_UNTIL = DELIVERY.cutoff; }
   renderDayChips();
   // корзина переживает обновление каталога (сопоставляем по названию)
@@ -1566,7 +1582,7 @@ function applyStatic(){
   document.querySelectorAll("[data-lang]").forEach(b => b.classList.toggle("on", b.dataset.lang === LANG));
 }
 function setLang(l){
-  setTimeout(renderClosed, 0);
+  setTimeout(renderClosed, 0); setTimeout(renderPromo, 0);
   if (!LANGS.includes(l) || l === LANG) return;
   LANG = l; try { localStorage.setItem("ff_lang", l); } catch(e){}
   haptic.soft();
