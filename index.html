@@ -172,6 +172,8 @@
   .field input:focus{border-color:var(--cheese)}
   .field textarea{width:100%;padding:12px 14px;border-radius:13px;background:#0e1014;border:1px solid var(--line-2);color:inherit;font:inherit;font-size:15px;resize:vertical;min-height:52px;outline:none}
   .field textarea:focus{border-color:var(--cheese)}
+  .closed-banner{margin:4px 0 12px;padding:12px 14px;border-radius:14px;background:rgba(229,72,77,.12);border:1px solid rgba(229,72,77,.45);font-weight:700;font-size:14px;line-height:1.4;text-align:center;white-space:pre-line}
+  .btn-main.off{filter:grayscale(1);opacity:.6}
   .welcome{margin:-4px 0 12px;padding:9px 12px;border-radius:12px;background:rgba(255,200,80,.08);border:1px solid rgba(255,200,80,.25);font-size:13px;font-weight:600}
   .field.bad input{border-color:var(--danger);animation:shake .35s}
   @keyframes shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
@@ -272,6 +274,7 @@
     <div class="langs" id="langs"><button data-lang="ru">RU</button><button data-lang="sr">SR</button><button data-lang="en">EN</button></div>
   </header>
 
+  <div class="closed-banner" id="closedBanner" hidden></div>
   <div class="cats-wrap"><nav class="cats" id="cats"></nav></div>
   <div class="sec-head"><h2 id="secTitle"></h2><span id="secCount"></span></div>
   <main class="grid" id="grid"></main>
@@ -423,6 +426,7 @@ const I18N = {
     err_unknown_product: "Ассортимент обновился — обновите страницу и проверьте корзину.",
     err_no_contacts: "Укажите имя и телефон.", err_empty_cart: "Корзина пустая.",
     err_too_many: "Слишком много заявок подряд. Попробуйте через час или напишите нам.",
+    err_closed: "Сейчас мы не принимаем заказы. Меню можно посмотреть — скоро вернёмся! 💚", closed_btn: "Сейчас заказы не принимаем",
     err_generic: "Не получилось отправить. Попробуйте ещё раз.",
     open_bot: "Откройте витрину в нашем Telegram-боте",
     cart_moved: "Корзина перенесена — проверьте и оформляйте",
@@ -457,6 +461,7 @@ const I18N = {
     err_unknown_product: "Ponuda je ažurirana — osvežite stranicu i proverite korpu.",
     err_no_contacts: "Unesite ime i telefon.", err_empty_cart: "Korpa je prazna.",
     err_too_many: "Previše porudžbina zaredom. Pokušajte za sat vremena ili nam pišite.",
+    err_closed: "Trenutno ne primamo porudžbine. Meni možete da pogledate — uskoro se vraćamo! 💚", closed_btn: "Trenutno ne primamo porudžbine",
     err_generic: "Slanje nije uspelo. Pokušajte ponovo.",
     open_bot: "Otvorite prodavnicu u našem Telegram botu",
     cart_moved: "Korpa je prebačena — proverite i poručite",
@@ -492,6 +497,7 @@ const I18N = {
     err_unknown_product: "The menu has changed — refresh the page and check your cart.",
     err_no_contacts: "Please enter your name and phone.", err_empty_cart: "Your cart is empty.",
     err_too_many: "Too many orders in a row. Try again in an hour or message us.",
+    err_closed: "We're not taking orders right now. Feel free to browse the menu — we'll be back soon! 💚", closed_btn: "Not taking orders right now",
     err_generic: "Couldn't send. Please try again.",
     open_bot: "Open the shop in our Telegram bot",
     cart_moved: "Your cart is here — check it and order",
@@ -1185,7 +1191,8 @@ function renderCheckout(){
   $("totals").innerHTML = `<div><span>${esc(t("goods"))}</span><span>${fmt(g)} RSD</span></div>
     ${state.type === "Доставка" ? `<div><span>${esc(t("delivery_line"))} (${esc(trZone(state.zone))})</span><span>${f ? fmt(f) + " RSD" : esc(t("free"))}</span></div>` : ""}
     <div class="grand"><span>${esc(t("total"))}</span><b>${fmt(g + f)} RSD</b></div>`;
-  $("confirmBtn").textContent = browserBlocked() ? t("tg_only") : `${t("confirm")} · ${fmt(g + f)} RSD`;
+  $("confirmBtn").textContent = SHOP_CLOSED ? t("closed_btn") : browserBlocked() ? t("tg_only") : `${t("confirm")} · ${fmt(g + f)} RSD`;
+  $("confirmBtn").classList.toggle("off", SHOP_CLOSED);
   $("zoneField").style.display = $("f-address").style.display = state.type === "Доставка" ? "" : "none";
   $("pickupField").style.display = state.type === "Самовывоз" ? "" : "none";
 }
@@ -1326,6 +1333,7 @@ $("cartBar").addEventListener("click", () => { applyProfile(); });
 
 $("confirmBtn").addEventListener("click", async () => {
   if (sending) return;
+  if (SHOP_CLOSED){ haptic.err(); toast("⛔ " + closedText()); return; }
   if (browserBlocked()){
     if (CFG.BOT_URL) window.open(botLink(), "_blank");
     else toast(t("open_bot"));
@@ -1386,6 +1394,7 @@ $("confirmBtn").addEventListener("click", async () => {
     const res = await fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify({ initData: tg ? tg.initData : "", order: orderData }) });
     const r = await res.json();
+    if (!r.ok && r.error === "closed"){ SHOP_CLOSED = true; CLOSED_MSG = r.msg || ""; renderClosed(); renderCheckout(); }
     if (!r.ok) throw Object.assign(new Error(r.error || "error"), { code: r.error });
     haptic.ok(); closeTop(); clearCart();
     saveProfile({ name: orderData.name, phone: orderData.phone, address: orderData.address, zone: orderData.delivery_zone });
@@ -1394,7 +1403,7 @@ $("confirmBtn").addEventListener("click", async () => {
     if (inTelegram) setTimeout(() => { try { tg.close(); } catch(e){} }, 3500);
   } catch (e){
     haptic.err();
-    toast("😕 " + (ERR_TEXT[e.code] || t("err_generic")));
+    toast(e.code === "closed" ? "⛔ " + closedText() : "😕 " + (ERR_TEXT[e.code] || t("err_generic")));
     console.warn("order error", e);
   } finally {
     sending = false; btn.disabled = false; btn.textContent = label;
@@ -1432,12 +1441,20 @@ function applyStartCart(){
 }
 
 /* ---- каталог из таблицы ---- */
+/* ---- рубильник: приём заказов закрыт (лист НАСТРОЙКИ в витринной таблице) ---- */
+let SHOP_CLOSED = false, CLOSED_MSG = "";
+function closedText(){ return CLOSED_MSG || t("err_closed"); }
+function renderClosed(){
+  const b = $("closedBanner"); if (!b) return;
+  b.hidden = !SHOP_CLOSED; b.textContent = SHOP_CLOSED ? "⛔ " + closedText() : "";
+}
 function applyCatalog(data){
   if (!data || !Array.isArray(data.products) || !data.products.length) return false;
   const byName = {}; Object.entries(cart).forEach(([id, q]) => { const p = byId(id); if (p) byName[p.name] = q; });
   products = data.products.map(p => withCook({ ...p, images: Array.isArray(p.images) ? p.images : [], ready: Array.isArray(p.ready) ? p.ready : [], desc: p.desc || "", weight: p.weight || "" }));
   if (Array.isArray(data.zones) && data.zones.length) ZONES = data.zones;
   if (data.pickup) PICKUP = Object.assign({}, PICKUP, data.pickup);
+  SHOP_CLOSED = !!data.closed; CLOSED_MSG = data.closed_msg || ""; renderClosed();
   // корзина переживает обновление каталога (сопоставляем по названию)
   Object.keys(cart).forEach(k => delete cart[k]);
   products.forEach(p => { if (byName[p.name]) cart[p.id] = byName[p.name]; });
@@ -1467,6 +1484,7 @@ function applyStatic(){
   document.querySelectorAll("[data-lang]").forEach(b => b.classList.toggle("on", b.dataset.lang === LANG));
 }
 function setLang(l){
+  setTimeout(renderClosed, 0);
   if (!LANGS.includes(l) || l === LANG) return;
   LANG = l; try { localStorage.setItem("ff_lang", l); } catch(e){}
   haptic.soft();
