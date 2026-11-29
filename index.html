@@ -201,7 +201,7 @@
   .chips button.on{background:var(--cheese);color:var(--cheese-ink)}
   .chips button:disabled{opacity:.35;text-decoration:line-through}
 
-  .chips.slots button{flex:1;padding:9px 0;font-size:13px}
+  .chips.slots button, #dayChips button{flex:1;padding:9px 0;font-size:13px}
 
   .notice{margin:16px 0;padding:14px 15px;border-radius:16px;font-size:13.5px;line-height:1.5;color:#d6d8dc;
     background:linear-gradient(135deg,rgba(169,231,255,.08),rgba(255,200,58,.08));border:1px solid var(--line-2)}
@@ -334,7 +334,7 @@
       <label data-i18n="time">Время</label>
       <input id="deliv-time" placeholder="Выберите или впишите время" data-i18n-ph="time_ph">
       <div class="chips slots" id="slots">
-        <button data-slot="16–17">16–17</button><button data-slot="17–18">17–18</button><button data-slot="18–19">18–19</button><button data-slot="19–20">19–20</button>
+        <button data-slot="17–19">17–19</button><button data-slot="18–20">18–20</button><button data-slot="19–21">19–21</button>
       </div>
     </div>
     <div class="row2">
@@ -1261,7 +1261,7 @@ function dayLabel(off, d){
   if (off === 1) return t("tomorrow");
   if (off === 2 && !DELIVERY.days.length) return t("after");
   const w = t("wd")[d.getDay()];
-  return `${w[0].toUpperCase() + w.slice(1)} ${d.getDate()}.${d.getMonth() + 1}`;
+  return `${w[0].toUpperCase() + w.slice(1)} ${d.getDate()}. ${d.getMonth() + 1}`;
 }
 let pickedDay = null;
 function renderDayChips(){
@@ -1279,7 +1279,7 @@ function renderDelivBanner(){
   if (!DELIVERY.days.length || SHOP_CLOSED){ b.hidden = true; return; }
   const first = nextDays()[0];
   const list = [1,2,3,4,5,6,0].filter(i => DELIVERY.days.includes(i)).map(i => t("wd")[i]).join(", ");
-  b.textContent = "🚚 " + t("deliv_days", list) + (first ? " · " + t("deliv_next", dayLabel(first.off, first.d) + (first.off > 1 ? "" : `, ${first.d.getDate()}.${first.d.getMonth() + 1}`)) : "");
+  b.textContent = "🚚 " + t("deliv_days", list) + (first ? " · " + t("deliv_next", dayLabel(first.off, first.d) + (first.off > 1 ? "" : `, ${first.d.getDate()}. ${first.d.getMonth() + 1}`)) : "");
   b.hidden = false;
 }
 function refreshDayChips(){ renderDayChips(); }
