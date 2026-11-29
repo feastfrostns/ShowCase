@@ -1263,15 +1263,16 @@ function dayLabel(off, d){
   const w = t("wd")[d.getDay()];
   return `${w[0].toUpperCase() + w.slice(1)} ${d.getDate()}. ${d.getMonth() + 1}`;
 }
-let pickedDay = null;
+let pickedDay = null, pickedISO = "";   // в поле — коротко «Вт 1. 12», в заявку уходит полная дата
 function renderDayChips(){
   const days = nextDays();
   $("dayChips").innerHTML = days.map(({ off, d }) => `<button type="button" data-day="${off}" class="${off === pickedDay ? "on" : ""}">${esc(dayLabel(off, d))}</button>`).join("");
-  if (pickedDay !== null && !days.some(x => x.off === pickedDay)){ pickedDay = null; $("deliv-date").value = ""; }
+  if (pickedDay !== null && !days.some(x => x.off === pickedDay)){ pickedDay = null; pickedISO = ""; $("deliv-date").value = ""; }
   const fixed = DELIVERY.days.length > 0;
   $("deliv-date").readOnly = fixed;
   $("deliv-date").placeholder = fixed ? t("date_pick") : t("date_ph");
-  $("dayNote").hidden = !fixed; $("dayNote").textContent = fixed ? t("day_note") : "";
+  const list = [1,2,3,4,5,6,0].filter(i => DELIVERY.days.includes(i)).map(i => t("wd")[i]).join(", ");
+  $("dayNote").hidden = !fixed; $("dayNote").textContent = fixed ? "🚚 " + t("deliv_days", list) + ". " + t("day_note") : "";
   renderDelivBanner();
 }
 function renderDelivBanner(){
@@ -1287,12 +1288,13 @@ $("dayChips").addEventListener("click", e => {
   const b = e.target.closest("[data-day]"); if (!b) return;
   const off = +b.dataset.day, d = new Date(); d.setDate(d.getDate() + off);
   pickedDay = off;
-  $("deliv-date").value = `${b.textContent}, ${dd(d.getDate())}.${dd(d.getMonth()+1)}.${d.getFullYear()}`;
+  pickedISO = `${dd(d.getDate())}.${dd(d.getMonth()+1)}.${d.getFullYear()}`;
+  $("deliv-date").value = b.textContent;
   document.querySelectorAll("#dayChips [data-day]").forEach(x => x.classList.toggle("on", x === b));
   haptic.soft(); $("f-date").classList.remove("bad");
   updateSlots();
 });
-$("deliv-date").addEventListener("input", () => { pickedDay = null; document.querySelectorAll("#dayChips [data-day]").forEach(x => x.classList.remove("on")); updateSlots(); });
+$("deliv-date").addEventListener("input", () => { pickedDay = null; pickedISO = ""; document.querySelectorAll("#dayChips [data-day]").forEach(x => x.classList.remove("on")); updateSlots(); });
 
 // подсказки времени; на «сегодня» прошедшие слоты недоступны
 function updateSlots(){
@@ -1430,7 +1432,7 @@ $("confirmBtn").addEventListener("click", async () => {
   const orderData = {
     delivery_type: state.type,
     delivery_zone: state.type === "Доставка" ? state.zone : "",
-    date: $("deliv-date").value.trim() || (todayAllowed() ? "Сегодня" : "Завтра"),
+    date: (pickedISO ? `${$("deliv-date").value.trim()}, ${pickedISO}` : $("deliv-date").value.trim()) || (todayAllowed() ? "Сегодня" : "Завтра"),
     time: $("deliv-time").value.trim(),
     name: $("client-name").value.trim(),
     tg_username: normNick($("client-nick").value),
