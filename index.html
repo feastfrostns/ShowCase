@@ -434,7 +434,7 @@ const I18N = {
     confirm: "Подтвердить", cancel: "Отмена", sending: "Отправляем…", tg_only: "Оформить можно в Telegram ↗",
     goods: "Товары", delivery_line: "Доставка", free: "бесплатно", free_from: n => `бесплатно от ${n}`, free_left: n => `Добавьте ещё на ${n} RSD — и доставка будет бесплатной`, free_ok: n => `Доставка бесплатная — заказ от ${n} RSD`, bar_left: n => `ещё ${n} RSD до бесплатной доставки`, bar_free: "доставка бесплатно 🎉", total: "Итого",
     cap_ready: "Готовое блюдо", cap_frozen: "Так выглядит в заморозке", cap_info: "Описание и состав", cap_cook: "Как приготовить",
-    composition: "Состав", kbju: "КБЖУ на 100 г", kcal: "ккал", prot: "белки", fat: "жиры", carb: "углеводы", soon: "Скоро добавим",
+    composition: "Состав", kbju: "КБЖУ на 100 г · расчётные значения", kcal: "ккал", prot: "белки", fat: "жиры", carb: "углеводы", soon: "Скоро добавим",
     items: n => { const m = n % 10, h = n % 100; return `${n} ${m === 1 && h !== 11 ? "позиция" : m >= 2 && m <= 4 && (h < 12 || h > 14) ? "позиции" : "позиций"}`; },
     err_unauthorized: "Откройте витрину из нашего бота в Telegram, чтобы оформить заказ.",
     err_unknown_product: "Ассортимент обновился — обновите страницу и проверьте корзину.",
@@ -469,7 +469,7 @@ const I18N = {
     confirm: "Potvrdi", cancel: "Otkaži", sending: "Šaljemo…", tg_only: "Poručivanje je moguće u Telegramu ↗",
     goods: "Proizvodi", delivery_line: "Dostava", free: "besplatno", free_from: n => `besplatno od ${n}`, free_left: n => `Dodajte još za ${n} RSD — i dostava je besplatna`, free_ok: n => `Dostava je besplatna — porudžbina od ${n} RSD`, bar_left: n => `još ${n} RSD do besplatne dostave`, bar_free: "dostava besplatna 🎉", total: "Ukupno",
     cap_ready: "Gotovo jelo", cap_frozen: "Ovako izgleda zamrznuto", cap_info: "Opis i sastav", cap_cook: "Način pripreme",
-    composition: "Sastav", kbju: "Nutritivne vrednosti na 100 g", kcal: "kcal", prot: "proteini", fat: "masti", carb: "UH", soon: "Uskoro",
+    composition: "Sastav", kbju: "Nutritivne vrednosti na 100 g · približne vrednosti", kcal: "kcal", prot: "proteini", fat: "masti", carb: "UH", soon: "Uskoro",
     items: n => { const m = n % 10, h = n % 100; return `${n} ${m === 1 && h !== 11 ? "proizvod" : "proizvoda"}`; },
     err_unauthorized: "Otvorite prodavnicu iz našeg Telegram bota da biste poručili.",
     err_unknown_product: "Ponuda je ažurirana — osvežite stranicu i proverite korpu.",
@@ -505,7 +505,7 @@ const I18N = {
     confirm: "Confirm", cancel: "Cancel", sending: "Sending…", tg_only: "Order in Telegram ↗",
     goods: "Items", delivery_line: "Delivery", free: "free", free_from: n => `free from ${n}`, free_left: n => `Add ${n} RSD more — and delivery is free`, free_ok: n => `Free delivery — order of ${n} RSD or more`, bar_left: n => `${n} RSD more for free delivery`, bar_free: "free delivery 🎉", total: "Total",
     cap_ready: "Ready dish", cap_frozen: "How it looks frozen", cap_info: "Description & ingredients", cap_cook: "How to cook",
-    composition: "Ingredients", kbju: "Nutrition per 100 g", kcal: "kcal", prot: "protein", fat: "fat", carb: "carbs", soon: "Coming soon",
+    composition: "Ingredients", kbju: "Nutrition per 100 g · estimated values", kcal: "kcal", prot: "protein", fat: "fat", carb: "carbs", soon: "Coming soon",
     items: n => `${n} ${n === 1 ? "item" : "items"}`,
     err_unauthorized: "Open the shop from our Telegram bot to place an order.",
     err_unknown_product: "The menu has changed — refresh the page and check your cart.",
@@ -1183,8 +1183,8 @@ function infoHTML(p){
     ${comp ? `<p>${esc(comp)}</p>` : `<p class="soon">${esc(t("soon"))}</p>`}
     <div class="lbl">${esc(t("kbju"))}</div>
     ${hasK ? `<div class="kbju">
-      <div><b>${esc(k.kcal)}</b><span>${esc(t("kcal"))}</span></div><div><b>${esc(k.p)}</b><span>${esc(t("prot"))}</span></div>
-      <div><b>${esc(k.f)}</b><span>${esc(t("fat"))}</span></div><div><b>${esc(k.c)}</b><span>${esc(t("carb"))}</span></div></div>` : `<p class="soon">${esc(t("soon"))}</p>`}`;
+      <div><b>≈${esc(k.kcal)}</b><span>${esc(t("kcal"))}</span></div><div><b>≈${esc(k.p)}</b><span>${esc(t("prot"))}</span></div>
+      <div><b>≈${esc(k.f)}</b><span>${esc(t("fat"))}</span></div><div><b>≈${esc(k.c)}</b><span>${esc(t("carb"))}</span></div></div>` : `<p class="soon">${esc(t("soon"))}</p>`}`;
 }
 function showSlide(dir){
   const s = gSlides[gIdx], img = $("gImg"), info = $("gInfo");
