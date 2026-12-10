@@ -286,7 +286,6 @@
 
   <div class="closed-banner" id="closedBanner" hidden></div>
   <div class="deliv-banner" id="delivBanner" hidden></div>
-  <div class="promo-banner" id="promoBanner" hidden></div>
   <div class="cats-wrap"><nav class="cats" id="cats"></nav></div>
   <div class="sec-head"><h2 id="secTitle"></h2><span id="secCount"></span></div>
   <main class="grid" id="grid"></main>
@@ -1529,8 +1528,7 @@ function applyStartCart(){
 let FIRST_DISC = 0;
 function renderPromo(){
   const show = FIRST_DISC > 0 && !SHOP_CLOSED;
-  const b = $("promoBanner"), c = $("promoCheckout");
-  if (b){ b.hidden = !show; b.textContent = show ? "🎁 " + t("promo_banner", FIRST_DISC) : ""; }
+  const c = $("promoCheckout");   // плашку наверху витрины убрали (10.12) — остаётся только в оформлении
   if (c){ c.hidden = !show; c.textContent = show ? "🎁 " + t("promo_checkout", FIRST_DISC) : ""; }
 }
 /* ---- рубильник: приём заказов закрыт (лист НАСТРОЙКИ в витринной таблице) ---- */
