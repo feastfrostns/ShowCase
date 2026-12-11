@@ -94,6 +94,18 @@
 
   /* ---------- карточки ---------- */
   .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:12px 14px}
+  .feed{display:block;padding:0}
+  .feed .sec-head{padding-top:18px}
+  .feed .grid{padding-top:8px}
+  .next-cat{display:block;margin:2px 14px 10px;width:calc(100% - 28px);padding:12px;border-radius:14px;border:1px dashed rgba(255,255,255,.18);background:transparent;color:var(--muted);font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+  .about-line{text-align:center;color:var(--muted);font-size:13px;line-height:1.4;margin:2px 18px 8px}
+  .deliv-banner{white-space:pre-line}
+  .g-buy{display:flex;justify-content:center;padding:6px 16px 0}
+  .g-buy .buy-btn{width:100%;max-width:360px;padding:14px;border:0;border-radius:16px;background:var(--cheese);color:#1a1300;font:inherit;font-weight:800;font-size:16px;cursor:pointer}
+  .g-buy .stepper{transform:scale(1.15)}
+  .pay-note{margin:10px 0 2px;padding:10px 12px;border-radius:12px;background:rgba(120,220,140,.08);border:1px solid rgba(120,220,140,.25);font-size:13.5px;font-weight:700}
+  .zone-note{display:block;margin-top:6px;color:var(--muted);font-size:12.5px;line-height:1.4}
+  .err-msg{display:block;margin-top:5px;color:var(--danger);font-size:12.5px;font-weight:600;line-height:1.35}
   @media (min-width:520px){.grid{gap:14px}}
   .card{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);
     border-radius:var(--r);overflow:hidden;animation:rise .45s cubic-bezier(.2,.9,.3,1) both;
@@ -285,6 +297,7 @@
   </header>
 
   <div class="closed-banner" id="closedBanner" hidden></div>
+  <div class="about-line" id="aboutLine" data-i18n="about"></div>
   <div class="deliv-banner" id="delivBanner" hidden></div>
   <div class="cats-wrap"><nav class="cats" id="cats"></nav></div>
   <div class="sec-head"><h2 id="secTitle"></h2><span id="secCount"></span></div>
@@ -304,6 +317,7 @@
     <h3 data-i18n="checkout">🚀 Оформление предзаказа</h3>
     <div class="lines" id="lines"></div>
     <div class="totals" id="totals"></div>
+    <div class="pay-note" data-i18n="pay">💵 Оплата наличными при получении</div>
 
     <div class="field" hidden>
       <label data-i18n="get_way">Способ получения</label>
@@ -327,6 +341,7 @@
     <div class="field" id="zoneField">
       <label data-i18n="zone">Зона доставки</label>
       <div class="seg" id="segZone"></div>
+      <small class="zone-note" data-i18n="suburb_note"></small>
     </div>
     <div class="field" id="f-date">
       <label data-i18n="date">Дата получения</label>
@@ -386,6 +401,7 @@
     <button class="g-nav r" id="gNext" aria-label="Вперёд">&#10095;</button>
   </div>
   <div class="g-cap" id="gCap"></div>
+  <div class="g-buy" id="gBuy"></div>
   <div class="dots" id="gDots"></div>
 </div>
 
@@ -419,7 +435,7 @@ const I18N = {
     get_way: "Способ получения", delivery: "🚚 Доставка", pickup: "🏃 Самовывоз",
     where_pick: "Где забрать", open_maps: "Открыть в картах ↗", zone: "Зона доставки",
     date: "Дата получения", date_ph: "Выберите или впишите дату",
-    today: "Сегодня", tomorrow: "Завтра", after: "Послезавтра", wd: ["вс","пн","вт","ср","чт","пт","сб"], date_pick: "Выберите день доставки", day_note: "Нужен другой день? Напишите в комментарии — всё возможно, стоит только захотеть 🚀", deliv_days: s => `Доставка: ${s}`, deliv_next: s => `ближайшая — ${s}`, err_day: "Выберите день доставки", promo_banner: n => `Скидка ${n}% на первый заказ`, promo_checkout: n => `Первый заказ у нас? Скидка ${n}% — посчитаем при подтверждении`, err_bad_day: "В этот день мы не возим — выберите другой день или напишите в комментарии",
+    today: "Сегодня", tomorrow: "Завтра", after: "Послезавтра", wd: ["вс","пн","вт","ср","чт","пт","сб"], date_pick: "Выберите день доставки", day_note: "Нужен другой день? Напишите в комментарии — всё возможно, стоит только захотеть 🚀", err_many: n => `Проверьте поля, отмеченные красным (${n})`, about: "Домашняя еда в заморозке — готовите дома за 15–25 минут", pay: "💵 Оплата наличными при получении", suburb_note: "Пригород: Петроварадин, Сремска-Каменица, Ветерник и всё, что примыкает к Нови-Саду", to_cart: "В корзину", next_cat: s => `Дальше: ${s} ↓`, err_empty: "Заполните это поле", deliv_fee: (f, n) => `Доставка ${f} RSD, от ${n} RSD — бесплатно`, deliv_days: s => `Доставка: ${s}`, deliv_next: s => `ближайшая — ${s}`, err_day: "Выберите день доставки", promo_banner: n => `Скидка ${n}% на первый заказ`, promo_checkout: n => `Первый заказ у нас? Скидка ${n}% — посчитаем при подтверждении`, err_bad_day: "В этот день мы не возим — выберите другой день или напишите в комментарии",
     time: "Время", time_ph: "Выберите или впишите время",
     name: "Имя", name_ph: "Как обращаться", nick: "Ник в Telegram", phone: "Телефон",
     address: "Адрес доставки", address_ph: "Улица, дом, кв",
@@ -454,7 +470,7 @@ const I18N = {
     get_way: "Način preuzimanja", delivery: "🚚 Dostava", pickup: "🏃 Lično preuzimanje",
     where_pick: "Gde preuzeti", open_maps: "Otvori u mapama ↗", zone: "Zona dostave",
     date: "Datum", date_ph: "Izaberite ili upišite datum",
-    today: "Danas", tomorrow: "Sutra", after: "Prekosutra", wd: ["ned","pon","uto","sre","čet","pet","sub"], date_pick: "Izaberite dan dostave", day_note: "Treba vam drugi dan? Napišite u komentaru — sve je moguće, samo treba poželeti 🚀", deliv_days: s => `Dostava: ${s}`, deliv_next: s => `najbliža — ${s}`, err_day: "Izaberite dan dostave", promo_banner: n => `Popust ${n}% na prvu porudžbinu`, promo_checkout: n => `Prva porudžbina kod nas? Popust ${n}% — obračunaćemo pri potvrdi`, err_bad_day: "Tog dana ne dostavljamo — izaberite drugi dan ili napišite u komentaru",
+    today: "Danas", tomorrow: "Sutra", after: "Prekosutra", wd: ["ned","pon","uto","sre","čet","pet","sub"], date_pick: "Izaberite dan dostave", day_note: "Treba vam drugi dan? Napišite u komentaru — sve je moguće, samo treba poželeti 🚀", err_many: n => `Proverite polja označena crvenom (${n})`, about: "Domaća smrznuta jela — spremate ih kod kuće za 15–25 minuta", pay: "💵 Plaćanje gotovinom pri preuzimanju", suburb_note: "Prigradska zona: Petrovaradin, Sremska Kamenica, Veternik i sva naselja uz Novi Sad", to_cart: "U korpu", next_cat: s => `Dalje: ${s} ↓`, err_empty: "Popunite ovo polje", deliv_fee: (f, n) => `Dostava ${f} RSD, od ${n} RSD — besplatno`, deliv_days: s => `Dostava: ${s}`, deliv_next: s => `najbliža — ${s}`, err_day: "Izaberite dan dostave", promo_banner: n => `Popust ${n}% na prvu porudžbinu`, promo_checkout: n => `Prva porudžbina kod nas? Popust ${n}% — obračunaćemo pri potvrdi`, err_bad_day: "Tog dana ne dostavljamo — izaberite drugi dan ili napišite u komentaru",
     time: "Vreme", time_ph: "Izaberite ili upišite vreme",
     name: "Ime", name_ph: "Kako da vam se obraćamo", nick: "Telegram nalog", phone: "Telefon",
     address: "Adresa za dostavu", address_ph: "Ulica, broj, stan",
@@ -486,6 +502,7 @@ const I18N = {
     pcs: "kom", gram: "g",
   },
   en: {
+    err_many: n => `Please check the fields marked in red (${n})`, about: "Homemade frozen meals — cook at home in 15–25 minutes", pay: "💵 Cash payment on delivery", suburb_note: "Suburbs: Petrovaradin, Sremska Kamenica, Veternik and areas adjoining Novi Sad", to_cart: "Add to cart", next_cat: s => `Next: ${s} ↓`, err_empty: "Please fill this in", deliv_fee: (f, n) => `Delivery ${f} RSD, free from ${n} RSD`,
     order: "Checkout", order_sub: "pre-order", checkout: "🚀 Pre-order",
     get_way: "How to get it", delivery: "🚚 Delivery", pickup: "🏃 Pickup",
     where_pick: "Pickup point", open_maps: "Open in Maps ↗", zone: "Delivery zone",
@@ -1112,12 +1129,8 @@ function ctrlHTML(id){
   return q ? `<div class="stepper"><button data-dec="${id}" aria-label="Меньше">−</button><b>${q}</b><button data-inc="${id}" aria-label="Больше">+</button></div>`
            : `<button class="add" data-inc="${id}" aria-label="В корзину">+</button>`;
 }
-function renderGrid(){
-  const list = products.filter(p => p.category === currentCategory);
-  $("secTitle").textContent = catLabel(currentCategory);
-  $("secCount").textContent = t("items", list.length);
-  $("grid").innerHTML = list.map((p, i) => `
-    <article class="card" style="--i:${i}">
+function cardHTML(p, i){ return `
+    <article class="card" style="--i:${Math.min(i, 5)}">
       <button class="card-img" data-gallery="${p.id}" data-em="${catEmoji(p.category)}" aria-label="${esc(tr(p, "name"))}">
         ${coverOf(p) ? `<img src="${esc(imgUrl(coverOf(p)))}" alt="" loading="lazy" onerror="this.remove()">` : ""}
         <span class="photo-badge">${coverOf(p) ? "📷" : "ℹ️"} ${slidesOf(p).length}</span>
@@ -1131,13 +1144,45 @@ function renderGrid(){
           <div class="ctrl" data-ctrl="${p.id}">${ctrlHTML(p.id)}</div>
         </div>
       </div>
-    </article>`).join("");
+    </article>`; }
+// лента: все категории подряд; вкладки — быстрый переход, активная вкладка следит за прокруткой
+const catsList = () => [...new Set(products.map(p => p.category))];
+function renderGrid(){
+  const cats = catsList(), g = $("grid");
+  g.className = "feed";
+  $("secTitle").parentElement.hidden = true;
+  g.innerHTML = cats.map((c, ci) => {
+    const list = products.filter(p => p.category === c), nx = cats[ci + 1];
+    return `<section class="cat-sec" data-sec="${esc(c)}">
+      <div class="sec-head"><h2>${esc(catLabel(c))}</h2><span>${esc(t("items", list.length))}</span></div>
+      <div class="grid">${list.map(cardHTML).join("")}</div>
+      ${nx ? `<button class="next-cat" data-goto="${esc(nx)}">${esc(t("next_cat", catLabel(nx)))}</button>` : ""}
+    </section>`;
+  }).join("");
 }
+let spyLock = 0;
+function gotoCat(c){
+  const sec = [...document.querySelectorAll(".cat-sec")].find(x => x.dataset.sec === c); if (!sec) return;
+  const top = sec.getBoundingClientRect().top + window.scrollY - document.querySelector(".cats-wrap").offsetHeight + 2;
+  currentCategory = c; renderCats(); spyLock = Date.now() + 900;
+  window.scrollTo({ top, behavior: reduceMotion ? "auto" : "smooth" });
+}
+function spyCat(){
+  if (Date.now() < spyLock) return;
+  const h = document.querySelector(".cats-wrap").offsetHeight + 12;
+  let cur = null;
+  document.querySelectorAll(".cat-sec").forEach(x => { if (x.getBoundingClientRect().top - h <= 0) cur = x.dataset.sec; });
+  cur = cur || catsList()[0];
+  if (cur && cur !== currentCategory){ currentCategory = cur; renderCats(); }
+}
+let spyRaf = 0;
+window.addEventListener("scroll", () => { if (!spyRaf) spyRaf = requestAnimationFrame(() => { spyRaf = 0; spyCat(); }); }, { passive: true });
 
 $("cats").addEventListener("click", e => {
-  const b = e.target.closest("[data-cat]"); if (!b || b.dataset.cat === currentCategory) return;
-  currentCategory = b.dataset.cat; haptic.soft(); renderCats(); renderGrid();
+  const b = e.target.closest("[data-cat]"); if (!b) return;
+  haptic.soft(); gotoCat(b.dataset.cat);
 });
+$("grid").addEventListener("click", e => { const b = e.target.closest("[data-goto]"); if (b){ haptic.soft(); gotoCat(b.dataset.goto); } });
 
 document.addEventListener("click", e => {
   const inc = e.target.closest("[data-inc]"), dec = e.target.closest("[data-dec]"), gal = e.target.closest("[data-gallery]");
@@ -1152,6 +1197,7 @@ function changeQty(id, d, fromEl){
   if (d > 0) Stats.add(id);
   haptic.tap();
   document.querySelectorAll(`[data-ctrl="${id}"]`).forEach(el => el.innerHTML = ctrlHTML(id));
+  if (gProd && String(gProd.id) === String(id)) renderBuy();
   renderCats(); updateCartBar(d > 0);
   if (d > 0 && fromEl && !reduceMotion) flyToCart(fromEl);
   if ($("checkout").classList.contains("open")){ if (!totalCount()) closeTop(); else renderCheckout(); }
@@ -1209,7 +1255,12 @@ function openGallery(id){
   gProd = p; gSlides = slidesOf(p); gIdx = 0;
   Stats.view(id);
   $("gTitle").innerHTML = `${esc(tr(p, "name"))}<small>${fmt(p.price)} RSD</small>`;
-  showSlide(0); openLayer("gallery");
+  renderBuy(); showSlide(0); openLayer("gallery");
+}
+function renderBuy(){
+  if (!gProd) return; const id = gProd.id, q = cart[id] || 0;
+  $("gBuy").innerHTML = q ? `<div class="stepper"><button data-dec="${id}" aria-label="−">−</button><b>${q}</b><button data-inc="${id}" aria-label="+">+</button></div>`
+    : `<button class="buy-btn" data-inc="${id}">＋ ${esc(t("to_cart"))} · ${fmt(gProd.price)} RSD</button>`;
 }
 function infoHTML(p){
   const k = p.kbju;
@@ -1333,7 +1384,9 @@ function renderDelivBanner(){
   if (!DELIVERY.days.length || SHOP_CLOSED){ b.hidden = true; return; }
   const first = nextDays()[0];
   const list = [1,2,3,4,5,6,0].filter(i => DELIVERY.days.includes(i)).map(i => t("wd")[i]).join(", ");
-  b.textContent = "🚚 " + t("deliv_days", list) + (first ? " · " + t("deliv_next", dayLabel(first.off, first.d) + (first.off > 1 ? "" : `, ${first.d.getDate()}. ${first.d.getMonth() + 1}`)) : "");
+  const z = ZONES[0];
+  b.textContent = "🚚 " + t("deliv_days", list) + (first ? " · " + t("deliv_next", dayLabel(first.off, first.d) + (first.off > 1 ? "" : `, ${first.d.getDate()}. ${first.d.getMonth() + 1}`)) : "")
+    + (z && z.free_from ? "\n" + t("deliv_fee", fmt(z.fee), fmt(z.free_from)) : "");
   b.hidden = false;
 }
 function refreshDayChips(){ renderDayChips(); }
@@ -1344,7 +1397,7 @@ $("dayChips").addEventListener("click", e => {
   pickedISO = `${dd(d.getDate())}.${dd(d.getMonth()+1)}.${d.getFullYear()}`;
   $("deliv-date").value = b.textContent;
   document.querySelectorAll("#dayChips [data-day]").forEach(x => x.classList.toggle("on", x === b));
-  haptic.soft(); $("f-date").classList.remove("bad");
+  haptic.soft(); $("f-date").classList.remove("bad"); $("f-date").querySelectorAll(".err-msg").forEach(x => x.remove());
   updateSlots();
 });
 $("deliv-date").addEventListener("input", () => { pickedDay = null; pickedISO = ""; document.querySelectorAll("#dayChips [data-day]").forEach(x => x.classList.remove("on")); updateSlots(); });
@@ -1365,7 +1418,7 @@ document.querySelectorAll("[data-slot]").forEach(b => b.addEventListener("click"
   haptic.soft();
 }));
 $("deliv-time").addEventListener("input", () => document.querySelectorAll("[data-slot]").forEach(x => x.classList.toggle("on", x.dataset.slot === $("deliv-time").value)));
-document.querySelectorAll(".field input").forEach(i => i.addEventListener("input", () => i.closest(".field").classList.remove("bad")));
+document.querySelectorAll(".field input").forEach(i => i.addEventListener("input", () => { const f = i.closest(".field"); f.classList.remove("bad"); f.querySelectorAll(".err-msg").forEach(x => x.remove()); }));
 
 // ник и имя подставляем из Telegram, если есть
 const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
@@ -1459,28 +1512,31 @@ $("confirmBtn").addEventListener("click", async () => {
     else toast(t("open_bot"));
     return;
   }
+  // все ошибки сразу: подсветка + текст под полем + прокрутка к первой
+  document.querySelectorAll("#checkout .err-msg").forEach(x => x.remove());
+  ["f-name", "f-phone", "f-address", "f-date"].forEach(f => $(f).classList.remove("bad"));
+  const errs = [], has = f => errs.some(e => e[0] === f);
   const need = ["f-name", "f-phone"]; if (state.type === "Доставка") need.push("f-address");
-  const bad = need.filter(f => !$(f).querySelector("input").value.trim());
-  need.forEach(f => $(f).classList.toggle("bad", bad.includes(f)));
-  if (bad.length){ haptic.err(); $(bad[0]).querySelector("input").focus(); return; }
-  const fail = (f, key) => { $(f).classList.add("bad"); haptic.err(); toast("😕 " + t(key)); $(f).querySelector("input").focus(); };
-  if (!nameOk($("client-name").value)) return fail("f-name", "err_name");
+  need.forEach(f => { if (!$(f).querySelector("input").value.trim()) errs.push([f, "err_empty"]); });
+  if (!has("f-name") && !nameOk($("client-name").value)) errs.push(["f-name", "err_name"]);
   const phoneN = normPhone($("client-phone").value);
-  if (!phoneN) return fail("f-phone", "err_phone");
-  $("client-phone").value = phoneN;
-  if (state.type === "Доставка" && !addressOk($("client-address").value)) return fail("f-address", "err_address");
-  if (DELIVERY.days.length && pickedDay === null){
-    $("f-date").classList.add("bad"); haptic.err(); toast("📅 " + t("err_day")); return;
-  }
-  if (!todayAllowed()){
-    const dv = $("deliv-date").value.toLowerCase(), t = new Date();
-    const todayStr = `${String(t.getDate()).padStart(2,"0")}.${String(t.getMonth()+1).padStart(2,"0")}`;
+  if (!has("f-phone") && !phoneN) errs.push(["f-phone", "err_phone"]);
+  if (state.type === "Доставка" && !has("f-address") && !addressOk($("client-address").value)) errs.push(["f-address", "err_address"]);
+  if (DELIVERY.days.length && pickedDay === null) errs.push(["f-date", "err_day"]);
+  else if (!todayAllowed()){
+    const dv = $("deliv-date").value.trim().toLowerCase(), now = new Date();
+    const todayStr = `${String(now.getDate()).padStart(2,"0")}.${String(now.getMonth()+1).padStart(2,"0")}`;
     const sayToday = /(^|[^а-яa-z])(сегодня|danas|today)/i.test(dv);
-    if (!dv || pickedDay === 0 || sayToday || dv.includes(todayStr)){
-      $("f-date").classList.add("bad"); haptic.err();
-      toast(t("today_cutoff", TODAY_UNTIL)); return;
-    }
+    if (!dv || pickedDay === 0 || sayToday || dv.includes(todayStr)) errs.push(["f-date", "today_cutoff", TODAY_UNTIL]);
   }
+  if (errs.length){
+    haptic.err();
+    errs.forEach(([f, k, a]) => { $(f).classList.add("bad"); const m = document.createElement("small"); m.className = "err-msg"; m.textContent = t(k, a); $(f).appendChild(m); });
+    $(errs[0][0]).scrollIntoView({ block: "center", behavior: reduceMotion ? "auto" : "smooth" });
+    toast("😕 " + (errs.length > 1 ? t("err_many", errs.length) : t(errs[0][1], errs[0][2])));
+    return;
+  }
+  $("client-phone").value = phoneN;
 
   const orderData = {
     delivery_type: state.type,

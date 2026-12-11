@@ -1,0 +1,1648 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>FeastFrost — Нови-Сад</title>
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script>/* config.js грузим всегда свежим, без кэша браузера */document.write('<script src="config.js?t='+Date.now()+'"><\/script>');</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Unbounded:wght@600;800&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="ff_ice.webp">
+<link rel="preload" as="image" href="ff_half.webp">
+<link rel="preload" as="image" href="ff_cooked.webp">
+<link rel="preload" as="image" href="ff_ns.webp">
+<style>
+  :root{
+    --bg:#0b0d10;
+    --surface:rgba(22,25,31,.88);
+    --surface-solid:#16191f;
+    --surface-2:#1e222a;
+    --line:rgba(255,255,255,.07);
+    --line-2:rgba(255,255,255,.12);
+    --text:#f6f3ec;
+    --muted:#8b909a;
+    --cheese:#ffc83a;
+    --cheese-2:#ff9f1c;
+    --cheese-ink:#2a1a00;
+    --ice:#a9e7ff;
+    --ice-2:#5cc8f2;
+    --danger:#ff6b5a;
+    --r:18px;
+    --display:"Unbounded", system-ui, sans-serif;
+    --body:"Manrope", -apple-system, "Segoe UI", Roboto, sans-serif;
+    --safe-b:env(safe-area-inset-bottom, 0px);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html{background:var(--bg)}
+  body{
+    font-family:var(--body);background:var(--bg);color:var(--text);
+    min-height:100vh;overflow-x:hidden;user-select:none;-webkit-user-select:none;
+    padding-bottom:calc(110px + var(--safe-b));
+  }
+  body.locked{overflow:hidden}
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+  input{font:inherit;user-select:text;-webkit-user-select:text}
+
+  /* ---------- фон: плавающие фистфросты ---------- */
+  #bgLayer{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+  #bgLayer img{position:absolute;left:0;top:0;will-change:transform;user-select:none;-webkit-user-drag:none}
+  #bgLayer::after{content:"";position:absolute;inset:0;
+    background:radial-gradient(120% 70% at 50% 0%, transparent 40%, rgba(11,13,16,.55) 100%)}
+
+  .page{position:relative;z-index:1;max-width:560px;margin:0 auto}
+
+  /* ---------- шапка ---------- */
+  header{display:flex;flex-direction:column;align-items:center;padding:26px 16px 0}
+  .brand{display:flex;flex-direction:column;align-items:stretch;width:fit-content}
+  .logo-box{position:relative;width:100%;aspect-ratio:936/588;cursor:pointer}
+  .logo-box canvas{position:absolute;pointer-events:none}
+  .logo-fallback{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+  header{position:relative}
+  .langs{position:absolute;top:12px;right:12px;display:flex;padding:3px;border-radius:11px;background:rgba(22,25,31,.8);border:1px solid var(--line)}
+  .langs button{padding:5px 8px;border-radius:8px;font-size:11px;font-weight:800;letter-spacing:.04em;color:#8b909a}
+  .langs button.on{background:var(--cheese);color:var(--cheese-ink)}
+  .tagline{margin-top:12px;display:flex;align-items:center;gap:10px;
+    font-family:var(--display);font-weight:600;font-size:10.5px;letter-spacing:.42em;color:#6d727c;text-transform:uppercase}
+  .tagline span{margin-right:-.42em}
+  .tagline i{width:22px;height:1px;background:linear-gradient(90deg,transparent,#3a3f48)}
+  .tagline i:last-child{transform:scaleX(-1)}
+
+  /* ---------- категории ---------- */
+  .cats-wrap{position:sticky;top:0;z-index:20;margin-top:14px;
+    background:rgba(11,13,16,.72);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--line);padding-bottom:4px}
+  /* категории переносятся на следующую строку, если не влезают — без горизонтальной прокрутки */
+  .cats{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;padding:10px 12px 6px}
+  .cat{position:relative;flex:none;display:flex;align-items:center;gap:7px;
+    padding:8px 13px;border-radius:999px;background:var(--surface-solid);border:1px solid var(--line);
+    font-weight:700;font-size:13.5px;color:#b9bdc5;transition:background .2s,color .2s,transform .2s}
+  .cat .em{font-size:16px;line-height:1}
+  .cat.active{background:var(--cheese);color:var(--cheese-ink);border-color:transparent;
+    box-shadow:0 6px 22px -6px rgba(255,200,58,.55);animation:catPop .35s cubic-bezier(.3,1.6,.5,1)}
+  .cat .badge{position:absolute;top:-5px;right:-4px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;
+    background:var(--ice);color:#04212e;font-size:11px;font-weight:800;display:grid;place-items:center}
+  @keyframes catPop{0%{transform:scale(.92) rotate(-2deg)}100%{transform:none}}
+
+  .sec-head{display:flex;align-items:baseline;justify-content:space-between;padding:10px 18px 2px}
+  .sec-head h2{font-family:var(--display);font-weight:800;font-size:22px;letter-spacing:-.01em}
+  .sec-head span{color:var(--muted);font-size:13px;font-weight:600}
+
+  /* ---------- карточки ---------- */
+  .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:12px 14px}
+  @media (min-width:520px){.grid{gap:14px}}
+  .card{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);
+    border-radius:var(--r);overflow:hidden;animation:rise .45s cubic-bezier(.2,.9,.3,1) both;
+    animation-delay:calc(var(--i) * 45ms)}
+  @keyframes rise{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+  .card-img{position:relative;display:block;width:100%;aspect-ratio:1/.86;background:#0f1114;overflow:hidden}
+  .card-img::before{content:attr(data-em);position:absolute;inset:0;display:grid;place-items:center;font-size:44px;opacity:.35;
+    background:radial-gradient(circle at 50% 40%,#1d2129,#0f1114 70%)}
+  .card-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .5s}
+  .card-img:active img{transform:scale(1.04)}
+  .photo-badge{position:absolute;left:8px;bottom:8px;padding:4px 8px;border-radius:9px;
+    background:rgba(8,10,12,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+    font-size:11px;font-weight:700;color:#e8e8e8}
+  .card-body{display:flex;flex-direction:column;flex:1;padding:12px 12px 12px}
+  .card h3{font-size:15px;font-weight:800;line-height:1.2;margin-bottom:5px}
+  .weight{display:inline-block;align-self:flex-start;margin:0 0 6px;padding:2px 7px;border-radius:7px;
+    background:rgba(169,231,255,.1);color:var(--ice);font-size:11px;font-weight:700}
+  .card p{font-size:12.5px;line-height:1.35;color:var(--muted);flex:1;margin-bottom:12px}
+  .card-foot{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:38px}
+  .price{font-family:var(--display);font-weight:800;font-size:15px;white-space:nowrap}
+  .price small{font-family:var(--body);font-size:10.5px;font-weight:700;color:var(--muted);margin-left:2px}
+
+  .add{width:38px;height:38px;border-radius:12px;background:var(--cheese);color:var(--cheese-ink);
+    font-size:22px;font-weight:800;line-height:1;display:grid;place-items:center;
+    box-shadow:0 4px 14px -4px rgba(255,200,58,.6);transition:transform .15s}
+  .add:active{transform:scale(.88) rotate(-8deg)}
+  .stepper{display:flex;align-items:center;height:38px;border-radius:12px;background:var(--cheese);color:var(--cheese-ink);
+    animation:stepIn .3s cubic-bezier(.3,1.5,.5,1)}
+  .stepper button{width:30px;height:38px;font-size:19px;font-weight:800;display:grid;place-items:center}
+  .stepper b{min-width:18px;text-align:center;font-size:14px;font-weight:800}
+  @keyframes stepIn{from{transform:scale(.7)}to{transform:none}}
+
+  /* ---------- корзина ---------- */
+  .cart-bar{position:fixed;z-index:30;left:50%;bottom:calc(14px + var(--safe-b));
+    width:min(calc(100% - 28px),532px);transform:translate(-50%,0);
+    display:flex;align-items:center;gap:12px;padding:12px 14px 12px 12px;border-radius:20px;
+    background:var(--cheese);color:var(--cheese-ink);font-weight:800;
+    box-shadow:0 14px 34px -10px rgba(255,170,30,.55),0 2px 0 rgba(255,255,255,.35) inset;
+    transition:transform .35s cubic-bezier(.3,1.4,.5,1),opacity .25s}
+  .cart-bar[hidden]{display:flex;opacity:0;transform:translate(-50%,140%);pointer-events:none}
+  .cart-bar.bump{animation:bump .45s cubic-bezier(.3,1.6,.5,1)}
+  @keyframes bump{0%{transform:translate(-50%,0) scale(1)}35%{transform:translate(-50%,0) scale(1.05,0.94)}100%{transform:translate(-50%,0) scale(1)}}
+  .cart-ico{position:relative;width:40px;height:40px;border-radius:13px;background:rgba(42,26,0,.12);display:grid;place-items:center;font-size:19px}
+  .cart-ico b{position:absolute;top:-6px;right:-7px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;
+    background:var(--cheese-ink);color:var(--cheese);font-size:11.5px;display:grid;place-items:center}
+  .cart-label{flex:1;text-align:left;font-size:15px}
+  .cart-label small{display:block;font-size:11.5px;font-weight:700;opacity:.65;margin-top:1px}
+  .cart-sum{font-family:var(--display);font-size:15px;white-space:nowrap}
+  .fly{position:fixed;z-index:60;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;pointer-events:none;
+    background:radial-gradient(circle at 35% 30%,#fff3b8,var(--cheese) 45%,var(--cheese-2));box-shadow:0 0 14px rgba(255,200,58,.8)}
+
+  /* ---------- шторки / оверлеи ---------- */
+  .overlay{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center;
+    background:rgba(4,5,7,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    opacity:0;pointer-events:none;transition:opacity .25s}
+  .overlay.open{opacity:1;pointer-events:auto}
+  .sheet{width:100%;max-width:560px;max-height:92vh;overflow-y:auto;overscroll-behavior:contain;
+    background:var(--surface-solid);border:1px solid var(--line);border-bottom:0;border-radius:26px 26px 0 0;
+    padding:10px 18px calc(18px + var(--safe-b));transform:translateY(100%);transition:transform .38s cubic-bezier(.2,.9,.25,1)}
+  .overlay.open .sheet{transform:none}
+  .grab{width:42px;height:5px;border-radius:3px;background:#2d323b;margin:0 auto 14px}
+  .sheet h3{font-family:var(--display);font-weight:800;font-size:20px;margin-bottom:14px}
+  .lines{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+  .line{display:flex;align-items:center;gap:10px;padding:8px;border-radius:14px;background:var(--surface-2)}
+  .line img{width:44px;height:44px;border-radius:10px;object-fit:cover;flex:none}
+  .line .nm{flex:1;min-width:0;font-size:13.5px;font-weight:700;line-height:1.25}
+  .line .nm small{display:block;color:var(--muted);font-weight:600;font-size:12px;margin-top:2px}
+  .line .stepper{height:34px;border-radius:10px;animation:none}
+  .line .stepper button{height:34px;width:28px}
+  .totals{border-top:1px dashed var(--line-2);padding-top:10px;margin-bottom:16px;font-size:13.5px;color:var(--muted);font-weight:600}
+  .totals div{display:flex;justify-content:space-between;padding:3px 0}
+  .totals .free-hint{display:block;margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(255,200,80,.08);border:1px solid rgba(255,200,80,.3);color:var(--text);font-size:13.5px;font-weight:700}
+  .totals .free-hint.ok{background:rgba(80,200,120,.1);border-color:rgba(80,200,120,.4)}
+  .free-hint i{display:block;height:6px;margin-top:8px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden}
+  .free-hint i b{display:block;height:100%;background:var(--cheese);border-radius:4px}
+  .totals .grand{color:var(--text);font-size:16px;font-weight:800;padding-top:6px}
+  .totals .grand b{font-family:var(--display)}
+
+  .field{margin-bottom:12px}
+  .field > label{display:block;font-size:12.5px;font-weight:700;color:var(--muted);margin-bottom:6px}
+  .field input{width:100%;padding:13px 14px;border-radius:13px;background:#0e1014;border:1px solid var(--line-2);
+    color:var(--text);font-size:15px;outline:none;transition:border-color .2s}
+  .field input:focus{border-color:var(--cheese)}
+  .field textarea{width:100%;padding:12px 14px;border-radius:13px;background:#0e1014;border:1px solid var(--line-2);color:inherit;font:inherit;font-size:15px;resize:vertical;min-height:52px;outline:none}
+  .field textarea:focus{border-color:var(--cheese)}
+  .promo-banner{margin:4px 0 12px;padding:10px 14px;border-radius:14px;background:rgba(80,200,120,.1);border:1px solid rgba(80,200,120,.4);font-weight:700;font-size:13.5px;line-height:1.4;text-align:center}
+  .deliv-banner{margin:4px 0 12px;padding:10px 14px;border-radius:14px;background:rgba(255,200,80,.08);border:1px solid rgba(255,200,80,.3);font-weight:700;font-size:13.5px;line-height:1.4;text-align:center}
+  .day-note{display:block;margin-top:8px;font-size:12.5px;color:var(--muted);font-weight:600;line-height:1.4}
+  .closed-banner{margin:4px 0 12px;padding:12px 14px;border-radius:14px;background:rgba(229,72,77,.12);border:1px solid rgba(229,72,77,.45);font-weight:700;font-size:14px;line-height:1.4;text-align:center;white-space:pre-line}
+  .btn-main.off{filter:grayscale(1);opacity:.6}
+  .welcome{margin:-4px 0 12px;padding:9px 12px;border-radius:12px;background:rgba(255,200,80,.08);border:1px solid rgba(255,200,80,.25);font-size:13px;font-weight:600}
+  .field.bad input{border-color:var(--danger);animation:shake .35s}
+  @keyframes shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+  .seg{display:flex;padding:4px;border-radius:14px;background:#0e1014;border:1px solid var(--line-2)}
+  .seg button{flex:1;padding:10px 6px;border-radius:10px;font-weight:700;font-size:13.5px;color:#a7abb3;transition:background .2s,color .2s}
+  .seg button.on{background:var(--surface-2);color:var(--text);box-shadow:0 1px 0 rgba(255,255,255,.06) inset}
+  .seg button small{display:block;font-size:11px;font-weight:600;color:var(--muted);margin-top:1px}
+  .pickup{border-radius:16px;overflow:hidden;background:var(--surface-2);border:1px solid var(--line-2)}
+  .pickup iframe{display:block;width:100%;height:150px;border:0;filter:invert(.9) hue-rotate(180deg) saturate(.8) brightness(.95)}
+  .pickup-info{padding:12px 14px;display:flex;flex-direction:column;gap:3px}
+  .pickup-info b{font-size:14.5px}
+  .pickup-info span{font-size:13px;color:#c9ccd2;font-weight:600}
+  .pickup-info small{font-size:12px;color:var(--muted);line-height:1.4}
+  .pickup-info button{align-self:flex-start;margin-top:8px;padding:8px 12px;border-radius:10px;background:var(--cheese);color:var(--cheese-ink);font-weight:800;font-size:13px}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .chips{display:flex;gap:6px;margin-top:7px}
+  .chips button{padding:6px 10px;border-radius:9px;background:var(--surface-2);font-size:12px;font-weight:700;color:#c9ccd2}
+  .chips button:active{background:#2a2f38}
+  .chips button.on{background:var(--cheese);color:var(--cheese-ink)}
+  .chips button:disabled{opacity:.35;text-decoration:line-through}
+
+  .chips.slots button, #dayChips button{flex:1;padding:9px 0;font-size:13px}
+
+  .notice{margin:16px 0;padding:14px 15px;border-radius:16px;font-size:13.5px;line-height:1.5;color:#d6d8dc;
+    background:linear-gradient(135deg,rgba(169,231,255,.08),rgba(255,200,58,.08));border:1px solid var(--line-2)}
+  .notice p+p{margin-top:6px}
+  .notice b{color:var(--cheese)}
+  .btn-main{width:100%;padding:16px;border-radius:16px;background:var(--cheese);color:var(--cheese-ink);
+    font-weight:800;font-size:16px;box-shadow:0 10px 26px -10px rgba(255,170,30,.6)}
+  .btn-main:active{transform:scale(.98)}
+  .btn-main:disabled{opacity:.7}
+  .btn-ghost{width:100%;padding:12px;margin-top:4px;color:var(--muted);font-weight:700;font-size:14px}
+
+  /* ---------- галерея ---------- */
+  .gallery{position:fixed;inset:0;z-index:70;background:rgba(3,4,6,.96);display:flex;flex-direction:column;
+    opacity:0;pointer-events:none;transition:opacity .25s}
+  .gallery.open{opacity:1;pointer-events:auto}
+  .g-top{display:flex;align-items:center;justify-content:space-between;padding:16px 16px 0;padding-top:max(16px,env(safe-area-inset-top))}
+  .g-title{font-weight:800;font-size:15px}
+  .g-title small{display:block;color:var(--muted);font-weight:600;font-size:12px}
+  .g-close{width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.08);font-size:22px;display:grid;place-items:center}
+  .g-stage{flex:1;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:pan-y}
+  .g-stage img{max-width:92%;max-height:86%;border-radius:16px;object-fit:contain;box-shadow:0 20px 60px rgba(0,0,0,.7);transition:transform .25s,opacity .25s}
+  .g-nav{position:absolute;bottom:6px;z-index:2;width:44px;height:44px;border-radius:50%;
+    background:rgba(255,255,255,.09);font-size:20px;display:grid;place-items:center}
+  .g-nav.l{left:10px}.g-nav.r{right:10px}
+  .g-cap{text-align:center;font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--cheese);min-height:18px}
+  .g-info{width:min(92%,460px);max-height:86%;overflow:auto;padding:22px 20px;border-radius:20px;
+    background:var(--surface-solid);border:1px solid var(--line-2);box-shadow:0 20px 60px rgba(0,0,0,.6);transition:transform .25s,opacity .25s}
+  .g-info h4{font-family:var(--display);font-weight:800;font-size:20px;line-height:1.15;margin-bottom:8px}
+  .g-info .weight{margin-bottom:12px}
+  .g-info p{font-size:14.5px;line-height:1.5;color:#d6d8dc}
+  .g-info .lbl{font-size:11.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:16px 0 6px}
+  .kbju{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .kbju div{padding:10px 4px;border-radius:12px;background:var(--surface-2);text-align:center}
+  .kbju b{display:block;font-family:var(--display);font-size:17px}
+  .kbju span{font-size:11px;color:var(--muted);font-weight:700}
+  .g-info .soon{font-size:13px;color:var(--muted)}
+  .ck-kicker{font-family:var(--display);font-weight:600;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--cheese);margin-bottom:6px}
+  .ck-chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 14px}
+  .ck-chips span{display:flex;align-items:center;gap:6px;padding:6px 10px 6px 8px;border-radius:999px;background:var(--surface-2);font-size:12.5px;font-weight:800}
+  .ck-chips svg,.ck-head svg{width:17px;height:17px;color:var(--cheese);flex:none}
+  .ck-chips .cold svg{color:var(--ice)}
+  .ck-head{display:flex;align-items:center;gap:7px;font-weight:800;font-size:14px;color:var(--cheese);margin:12px 0 8px}
+  .ck-steps{list-style:none;counter-reset:s;display:flex;flex-direction:column;gap:9px}
+  .ck-steps li{counter-increment:s;position:relative;padding-left:34px;font-size:14.5px;line-height:1.42;font-weight:600}
+  .ck-steps li::before{content:counter(s);position:absolute;left:0;top:-1px;width:24px;height:24px;border-radius:50%;
+    background:var(--cheese);color:var(--cheese-ink);font-family:var(--display);font-weight:800;font-size:12px;display:grid;place-items:center}
+  .ck-tip{margin-top:14px;padding:11px 13px;border-radius:13px;font-size:13.5px;font-weight:700;line-height:1.4;
+    background:linear-gradient(135deg,rgba(169,231,255,.08),rgba(255,200,58,.1));border:1px solid var(--line-2)}
+  .dots{display:flex;justify-content:center;gap:7px;padding:18px 0 calc(22px + var(--safe-b))}
+  .dots i{width:7px;height:7px;border-radius:4px;background:rgba(255,255,255,.22);transition:width .25s,background .25s}
+  .dots i.on{width:22px;background:var(--cheese)}
+
+  .toast{position:fixed;z-index:90;left:50%;top:calc(18px + env(safe-area-inset-top));transform:translate(-50%,-220%);
+    padding:12px 18px;border-radius:14px;background:var(--surface-2);border:1px solid var(--line-2);font-weight:700;font-size:14px;white-space:nowrap;
+    visibility:hidden;transition:transform .4s cubic-bezier(.3,1.4,.5,1),visibility 0s .4s}
+  .toast{white-space:normal !important;width:max-content;max-width:calc(100vw - 32px);text-align:center;line-height:1.35}
+  .toast.show{transform:translate(-50%,0);visibility:visible;transition:transform .4s cubic-bezier(.3,1.4,.5,1)}
+
+  @media (prefers-reduced-motion: reduce){
+    .card,.cat.active,.stepper{animation:none}
+  }
+</style>
+</head>
+<body>
+
+<div id="bgLayer" aria-hidden="true"></div>
+
+<div class="page">
+  <header>
+    <div class="brand">
+      <div class="logo-box" id="logoBox" role="img" aria-label="FeastFrost">
+        <canvas id="logoCanvas"></canvas>
+      </div>
+      <div class="tagline"><i></i><span>Novi Sad</span><i></i></div>
+    </div>
+    <div class="langs" id="langs"><button data-lang="ru">RU</button><button data-lang="sr">SR</button><button data-lang="en">EN</button></div>
+  </header>
+
+  <div class="closed-banner" id="closedBanner" hidden></div>
+  <div class="deliv-banner" id="delivBanner" hidden></div>
+  <div class="cats-wrap"><nav class="cats" id="cats"></nav></div>
+  <div class="sec-head"><h2 id="secTitle"></h2><span id="secCount"></span></div>
+  <main class="grid" id="grid"></main>
+</div>
+
+<button class="cart-bar" id="cartBar" hidden>
+  <span class="cart-ico">🛒<b id="cartCount">0</b></span>
+  <span class="cart-label"><span data-i18n="order">Оформить</span><small data-i18n="order_sub">предзаказ</small></span>
+  <span class="cart-sum" id="cartSum">0 RSD</span>
+</button>
+
+<!-- оформление -->
+<div class="overlay" id="checkout">
+  <div class="sheet" role="dialog" aria-label="Оформление предзаказа">
+    <div class="grab"></div>
+    <h3 data-i18n="checkout">🚀 Оформление предзаказа</h3>
+    <div class="lines" id="lines"></div>
+    <div class="totals" id="totals"></div>
+
+    <div class="field" hidden>
+      <label data-i18n="get_way">Способ получения</label>
+      <div class="seg" id="segType">
+        <button data-val="Доставка" class="on" data-i18n="delivery">🚚 Доставка</button>
+        <button data-val="Самовывоз" data-i18n="pickup">🏃 Самовывоз</button>
+      </div>
+    </div>
+    <div class="field" id="pickupField" style="display:none">
+      <label data-i18n="where_pick">Где забрать</label>
+      <div class="pickup">
+        <iframe id="pickupMap" loading="lazy" title="Место выдачи"></iframe>
+        <div class="pickup-info">
+          <b id="pickupTitle"></b>
+          <span id="pickupAddr"></span>
+          <small id="pickupNote"></small>
+          <button type="button" id="mapBtn" data-i18n="open_maps">Открыть в картах ↗</button>
+        </div>
+      </div>
+    </div>
+    <div class="field" id="zoneField">
+      <label data-i18n="zone">Зона доставки</label>
+      <div class="seg" id="segZone"></div>
+    </div>
+    <div class="field" id="f-date">
+      <label data-i18n="date">Дата получения</label>
+      <input id="deliv-date" placeholder="Выберите или впишите дату" data-i18n-ph="date_ph">
+      <div class="chips" id="dayChips"></div>
+      <small class="day-note" id="dayNote" hidden></small>
+    </div>
+    <div class="field">
+      <label data-i18n="time">Время</label>
+      <input id="deliv-time" placeholder="Выберите или впишите время" data-i18n-ph="time_ph">
+      <div class="chips slots" id="slots">
+        <button data-slot="17–19">17–19</button><button data-slot="18–20">18–20</button><button data-slot="19–21">19–21</button>
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field" id="f-name">
+        <label data-i18n="name">Имя</label>
+        <input id="client-name" placeholder="Как обращаться" autocomplete="name" data-i18n-ph="name_ph">
+      </div>
+      <div class="field" id="f-nick">
+        <label data-i18n="nick">Ник в Telegram</label>
+        <input id="client-nick" placeholder="@username" autocapitalize="off" autocorrect="off" spellcheck="false">
+      </div>
+    </div>
+    <div class="field" id="f-phone">
+      <label data-i18n="phone">Телефон</label>
+      <input id="client-phone" type="tel" placeholder="+381..." autocomplete="tel">
+    </div>
+    <div class="field" id="f-address">
+      <label data-i18n="address">Адрес доставки</label>
+      <input id="client-address" placeholder="Улица, дом, кв" autocomplete="street-address" data-i18n-ph="address_ph">
+    </div>
+    <div class="field" id="f-comment">
+      <label data-i18n="comment">Комментарий к заказу</label>
+      <textarea id="client-comment" rows="2" maxlength="300" placeholder="Домофон, подъезд, пожелания, другой день — всё возможно 🚀" data-i18n-ph="comment_ph"></textarea>
+    </div>
+
+    <div class="welcome" id="welcome" data-i18n="welcome" hidden></div>
+    <div class="promo-banner" id="promoCheckout" hidden></div>
+    <div class="notice" data-i18n-html="notice"></div>
+
+    <button class="btn-main" id="confirmBtn">Подтвердить</button>
+    <button class="btn-ghost" data-close data-i18n="cancel">Отмена</button>
+  </div>
+</div>
+
+<!-- галерея -->
+<div class="gallery" id="gallery">
+  <div class="g-top">
+    <div class="g-title" id="gTitle"></div>
+    <button class="g-close" data-close aria-label="Закрыть">&times;</button>
+  </div>
+  <div class="g-stage" id="gStage">
+    <button class="g-nav l" id="gPrev" aria-label="Назад">&#10094;</button>
+    <img id="gImg" alt="Фото блюда">
+    <div class="g-info" id="gInfo" hidden></div>
+    <button class="g-nav r" id="gNext" aria-label="Вперёд">&#10095;</button>
+  </div>
+  <div class="g-cap" id="gCap"></div>
+  <div class="dots" id="gDots"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   Telegram
+   ============================================================ */
+const tg = window.Telegram && window.Telegram.WebApp;
+const inTelegram = !!(tg && tg.platform && tg.platform !== "unknown");
+if (tg) {
+  try { tg.ready(); tg.expand(); } catch(e){}
+  try { tg.setHeaderColor("#0b0d10"); tg.setBackgroundColor("#0b0d10"); } catch(e){}
+  try { tg.disableVerticalSwipes && tg.disableVerticalSwipes(); } catch(e){}
+}
+const haptic = {
+  tap(){ try{ tg.HapticFeedback.impactOccurred("light"); }catch(e){} },
+  soft(){ try{ tg.HapticFeedback.impactOccurred("soft"); }catch(e){} },
+  ok(){ try{ tg.HapticFeedback.notificationOccurred("success"); }catch(e){} },
+  err(){ try{ tg.HapticFeedback.notificationOccurred("error"); }catch(e){} },
+};
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ============================================================
+   ЯЗЫКИ: RU / SR (латиница) / EN
+   ============================================================ */
+const I18N = {
+  ru: {
+    order: "Оформить", order_sub: "предзаказ", checkout: "🚀 Оформление предзаказа",
+    get_way: "Способ получения", delivery: "🚚 Доставка", pickup: "🏃 Самовывоз",
+    where_pick: "Где забрать", open_maps: "Открыть в картах ↗", zone: "Зона доставки",
+    date: "Дата получения", date_ph: "Выберите или впишите дату",
+    today: "Сегодня", tomorrow: "Завтра", after: "Послезавтра", wd: ["вс","пн","вт","ср","чт","пт","сб"], date_pick: "Выберите день доставки", day_note: "Нужен другой день? Напишите в комментарии — всё возможно, стоит только захотеть 🚀", deliv_days: s => `Доставка: ${s}`, deliv_next: s => `ближайшая — ${s}`, err_day: "Выберите день доставки", promo_banner: n => `Скидка ${n}% на первый заказ`, promo_checkout: n => `Первый заказ у нас? Скидка ${n}% — посчитаем при подтверждении`, err_bad_day: "В этот день мы не возим — выберите другой день или напишите в комментарии",
+    time: "Время", time_ph: "Выберите или впишите время",
+    name: "Имя", name_ph: "Как обращаться", nick: "Ник в Telegram", phone: "Телефон",
+    address: "Адрес доставки", address_ph: "Улица, дом, кв",
+    notice: `<p>Спасибо, что заказываете у нас! 🙌</p><p>Мы проверим, всё ли есть в наличии, и если нужно — приготовим свежее.</p><p>Если какая-то позиция закончится или время придётся сдвинуть, мы с вами свяжемся.</p><p><b>Вкусно будет в любом случае!</b> 🔥</p>`,
+    comment: "Комментарий к заказу", comment_ph: "Домофон, подъезд, пожелания, другой день — всё возможно 🚀",
+    err_phone: "Проверьте номер телефона — например, +381 62 123 4567 или 062 123 4567.",
+    err_bad_phone: "Проверьте номер телефона.",
+    err_address: "Укажите адрес полностью: улица и номер дома.",
+    err_name: "Как к вам обращаться? Укажите имя.",
+    welcome: "👋 С возвращением! Заполнили данные с прошлого заказа — проверьте, всё ли верно.",
+    confirm: "Подтвердить", cancel: "Отмена", sending: "Отправляем…", tg_only: "Оформить можно в Telegram ↗",
+    goods: "Товары", delivery_line: "Доставка", free: "бесплатно", free_from: n => `бесплатно от ${n}`, free_left: n => `Добавьте ещё на ${n} RSD — и доставка будет бесплатной`, free_ok: n => `Доставка бесплатная — заказ от ${n} RSD`, bar_left: n => `ещё ${n} RSD до бесплатной доставки`, bar_free: "доставка бесплатно 🎉", total: "Итого",
+    cap_ready: "Готовое блюдо", cap_frozen: "Так выглядит в заморозке", cap_info: "Описание и состав", cap_cook: "Как приготовить",
+    composition: "Состав", kbju: "КБЖУ на 100 г · расчётные значения", kcal: "ккал", prot: "белки", fat: "жиры", carb: "углеводы", soon: "Скоро добавим",
+    items: n => { const m = n % 10, h = n % 100; return `${n} ${m === 1 && h !== 11 ? "позиция" : m >= 2 && m <= 4 && (h < 12 || h > 14) ? "позиции" : "позиций"}`; },
+    err_unauthorized: "Откройте витрину из нашего бота в Telegram, чтобы оформить заказ.",
+    err_unknown_product: "Ассортимент обновился — обновите страницу и проверьте корзину.",
+    err_no_contacts: "Укажите имя и телефон.", err_empty_cart: "Корзина пустая.",
+    err_too_many: "Слишком много заявок подряд. Попробуйте через час или напишите нам.",
+    err_closed: "Сейчас мы не принимаем заказы. Меню можно посмотреть — скоро вернёмся! 💚", closed_btn: "Сейчас заказы не принимаем",
+    err_generic: "Не получилось отправить. Попробуйте ещё раз.",
+    open_bot: "Откройте витрину в нашем Telegram-боте",
+    cart_moved: "Корзина перенесена — проверьте и оформляйте",
+    today_cutoff: h => `На сегодня принимаем заказы до ${h}:00 — выберите завтра или позже`,
+    order_ok: id => `🧾 Заявка ${id} отправлена! Ответим в чате с ботом`, demo_ok: "🔥 Предзаказ отправлен! (демо)",
+    pickup_title: "Рядом с кофейней Freeshka", pickup_note: "С кофейней мы никак не связаны — просто удобная точка встречи.",
+    zones: { "Нови-Сад": "Нови-Сад", "Пригород": "Пригород" },
+    cats: {}, pcs: "шт", gram: "г",
+  },
+  sr: {
+    order: "Poruči", order_sub: "pre-porudžbina", checkout: "🚀 Pre-porudžbina",
+    get_way: "Način preuzimanja", delivery: "🚚 Dostava", pickup: "🏃 Lično preuzimanje",
+    where_pick: "Gde preuzeti", open_maps: "Otvori u mapama ↗", zone: "Zona dostave",
+    date: "Datum", date_ph: "Izaberite ili upišite datum",
+    today: "Danas", tomorrow: "Sutra", after: "Prekosutra", wd: ["ned","pon","uto","sre","čet","pet","sub"], date_pick: "Izaberite dan dostave", day_note: "Treba vam drugi dan? Napišite u komentaru — sve je moguće, samo treba poželeti 🚀", deliv_days: s => `Dostava: ${s}`, deliv_next: s => `najbliža — ${s}`, err_day: "Izaberite dan dostave", promo_banner: n => `Popust ${n}% na prvu porudžbinu`, promo_checkout: n => `Prva porudžbina kod nas? Popust ${n}% — obračunaćemo pri potvrdi`, err_bad_day: "Tog dana ne dostavljamo — izaberite drugi dan ili napišite u komentaru",
+    time: "Vreme", time_ph: "Izaberite ili upišite vreme",
+    name: "Ime", name_ph: "Kako da vam se obraćamo", nick: "Telegram nalog", phone: "Telefon",
+    address: "Adresa za dostavu", address_ph: "Ulica, broj, stan",
+    notice: `<p>Hvala što naručujete kod nas! 🙌</p><p>Proverićemo da li je sve na stanju i, ako treba, pripremiti sveže.</p><p>Ako neki proizvod nestane ili moramo da pomerimo vreme, javićemo vam se.</p><p><b>Biće ukusno u svakom slučaju!</b> 🔥</p>`,
+    comment: "Komentar uz porudžbinu", comment_ph: "Interfon, ulaz, želje, drugi dan — sve je moguće 🚀",
+    err_phone: "Proverite broj telefona — npr. +381 62 123 4567 ili 062 123 4567.",
+    err_bad_phone: "Proverite broj telefona.",
+    err_address: "Unesite punu adresu: ulica i broj.",
+    err_name: "Kako da vam se obraćamo? Unesite ime.",
+    welcome: "👋 Dobro došli ponovo! Popunili smo podatke iz prošle porudžbine — proverite da li je sve tačno.",
+    confirm: "Potvrdi", cancel: "Otkaži", sending: "Šaljemo…", tg_only: "Poručivanje je moguće u Telegramu ↗",
+    goods: "Proizvodi", delivery_line: "Dostava", free: "besplatno", free_from: n => `besplatno od ${n}`, free_left: n => `Dodajte još za ${n} RSD — i dostava je besplatna`, free_ok: n => `Dostava je besplatna — porudžbina od ${n} RSD`, bar_left: n => `još ${n} RSD do besplatne dostave`, bar_free: "dostava besplatna 🎉", total: "Ukupno",
+    cap_ready: "Gotovo jelo", cap_frozen: "Ovako izgleda zamrznuto", cap_info: "Opis i sastav", cap_cook: "Način pripreme",
+    composition: "Sastav", kbju: "Nutritivne vrednosti na 100 g · približne vrednosti", kcal: "kcal", prot: "proteini", fat: "masti", carb: "UH", soon: "Uskoro",
+    items: n => { const m = n % 10, h = n % 100; return `${n} ${m === 1 && h !== 11 ? "proizvod" : "proizvoda"}`; },
+    err_unauthorized: "Otvorite prodavnicu iz našeg Telegram bota da biste poručili.",
+    err_unknown_product: "Ponuda je ažurirana — osvežite stranicu i proverite korpu.",
+    err_no_contacts: "Unesite ime i telefon.", err_empty_cart: "Korpa je prazna.",
+    err_too_many: "Previše porudžbina zaredom. Pokušajte za sat vremena ili nam pišite.",
+    err_closed: "Trenutno ne primamo porudžbine. Meni možete da pogledate — uskoro se vraćamo! 💚", closed_btn: "Trenutno ne primamo porudžbine",
+    err_generic: "Slanje nije uspelo. Pokušajte ponovo.",
+    open_bot: "Otvorite prodavnicu u našem Telegram botu",
+    cart_moved: "Korpa je prebačena — proverite i poručite",
+    today_cutoff: h => `Za danas primamo porudžbine do ${h}:00 — izaberite sutra ili kasnije`,
+    order_ok: id => `🧾 Porudžbina ${id} je poslata! Odgovorićemo u četu sa botom`, demo_ok: "🔥 Porudžbina poslata! (demo)",
+    pickup_title: "Pored kafića Freeshka", pickup_note: "Nismo ni na koji način povezani sa kafićem — samo je zgodno mesto za susret.",
+    zones: { "Нови-Сад": "Novi Sad", "Пригород": "Okolina" },
+    cats: { "Котлеты": "Pljeskavice", "Фрикадельки": "Ćuftice", "Блины": "Palačinke", "Запеканка": "Poslastice od sira" },
+    pcs: "kom", gram: "g",
+  },
+  en: {
+    order: "Checkout", order_sub: "pre-order", checkout: "🚀 Pre-order",
+    get_way: "How to get it", delivery: "🚚 Delivery", pickup: "🏃 Pickup",
+    where_pick: "Pickup point", open_maps: "Open in Maps ↗", zone: "Delivery zone",
+    date: "Date", date_ph: "Pick or type a date",
+    today: "Today", tomorrow: "Tomorrow", after: "Day after", wd: ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"], date_pick: "Pick a delivery day", day_note: "Need another day? Write it in the comment — anything is possible if you really want it 🚀", deliv_days: s => `Delivery: ${s}`, deliv_next: s => `next — ${s}`, err_day: "Please pick a delivery day", promo_banner: n => `${n}% off your first order`, promo_checkout: n => `First order with us? ${n}% off — applied when we confirm`, err_bad_day: "We don't deliver on that day — pick another day or write in the comment",
+    time: "Time", time_ph: "Pick or type a time",
+    name: "Name", name_ph: "Your name", nick: "Telegram username", phone: "Phone",
+    address: "Delivery address", address_ph: "Street, building, apt",
+    notice: `<p>Thanks for ordering with us! 🙌</p><p>We'll check that everything is in stock and cook fresh if needed.</p><p>If an item runs out or we need to shift the time, we'll get in touch.</p><p><b>It'll be delicious either way!</b> 🔥</p>`,
+    comment: "Order comment", comment_ph: "Intercom, entrance, wishes, another day — anything is possible 🚀",
+    err_phone: "Please check the phone number — e.g. +381 62 123 4567 or 062 123 4567.",
+    err_bad_phone: "Please check the phone number.",
+    err_address: "Please enter the full address: street and house number.",
+    err_name: "What should we call you? Enter your name.",
+    welcome: "👋 Welcome back! We filled in your details from last time — please check they're correct.",
+    confirm: "Confirm", cancel: "Cancel", sending: "Sending…", tg_only: "Order in Telegram ↗",
+    goods: "Items", delivery_line: "Delivery", free: "free", free_from: n => `free from ${n}`, free_left: n => `Add ${n} RSD more — and delivery is free`, free_ok: n => `Free delivery — order of ${n} RSD or more`, bar_left: n => `${n} RSD more for free delivery`, bar_free: "free delivery 🎉", total: "Total",
+    cap_ready: "Ready dish", cap_frozen: "How it looks frozen", cap_info: "Description & ingredients", cap_cook: "How to cook",
+    composition: "Ingredients", kbju: "Nutrition per 100 g · estimated values", kcal: "kcal", prot: "protein", fat: "fat", carb: "carbs", soon: "Coming soon",
+    items: n => `${n} ${n === 1 ? "item" : "items"}`,
+    err_unauthorized: "Open the shop from our Telegram bot to place an order.",
+    err_unknown_product: "The menu has changed — refresh the page and check your cart.",
+    err_no_contacts: "Please enter your name and phone.", err_empty_cart: "Your cart is empty.",
+    err_too_many: "Too many orders in a row. Try again in an hour or message us.",
+    err_closed: "We're not taking orders right now. Feel free to browse the menu — we'll be back soon! 💚", closed_btn: "Not taking orders right now",
+    err_generic: "Couldn't send. Please try again.",
+    open_bot: "Open the shop in our Telegram bot",
+    cart_moved: "Your cart is here — check it and order",
+    today_cutoff: h => `Same-day orders close at ${h}:00 — please pick tomorrow or later`,
+    order_ok: id => `🧾 Order ${id} sent! We'll reply in the bot chat`, demo_ok: "🔥 Pre-order sent! (demo)",
+    pickup_title: "Next to Freeshka café", pickup_note: "We're not affiliated with the café — it's just a handy meeting spot.",
+    zones: { "Нови-Сад": "Novi Sad", "Пригород": "Suburbs" },
+    cats: { "Котлеты": "Patties", "Фрикадельки": "Meatballs", "Блины": "Crepes", "Запеканка": "Cottage cheese bakes" },
+    pcs: "pcs", gram: "g",
+  },
+};
+const LANGS = ["ru", "sr", "en"];
+function detectLang(){
+  try { const s = localStorage.getItem("ff_lang"); if (LANGS.includes(s)) return s; } catch(e){}
+  const code = ((window.Telegram && Telegram.WebApp && Telegram.WebApp.initDataUnsafe && Telegram.WebApp.initDataUnsafe.user &&
+    Telegram.WebApp.initDataUnsafe.user.language_code) || navigator.language || "ru").toLowerCase();
+  if (/^(ru|uk|be|kk)/.test(code)) return "ru";
+  if (/^(sr|hr|bs|sh|me|sl|mk)/.test(code)) return "sr";
+  return "en";
+}
+let LANG = detectLang();
+const t = (k, ...a) => { const v = (I18N[LANG] && I18N[LANG][k] !== undefined) ? I18N[LANG][k] : I18N.ru[k]; return typeof v === "function" ? v(...a) : v; };
+// поле товара на текущем языке (name_sr, desc_en…), если перевода нет — русский
+const tr = (p, f) => (LANG !== "ru" && p[`${f}_${LANG}`]) || p[f] || "";
+const trWeight = w => LANG === "ru" ? w : String(w || "").replace(/шт\.?/g, t("pcs")).replace(/(\d)\s*г(?![а-яё])/gi, `$1 ${t("gram")}`).replace(/кг/g, "kg");
+const trZone = z => (t("zones") || {})[z] || z;
+const trCat = c => { const m = (t("cats") || {}); const base = c.replace(/^\p{Extended_Pictographic}️?\s*/u, ""); return m[base] || m[base.charAt(0).toUpperCase() + base.slice(1).toLowerCase()] || base; };
+
+/* ---- «Как приготовить» — текстом, на трёх языках ---- */
+const COOK = {
+  kotlety: {
+    title: { ru: "Котлеты", sr: "Pljeskavice", en: "Patties" },
+    chips: [["pan", { ru: "Сковорода", sr: "Tiganj", en: "Pan" }], ["timer", { ru: "20–25 мин", sr: "20–25 min", en: "20–25 min" }], ["snow", { ru: "Не размораживать", sr: "Bez odmrzavanja", en: "Cook from frozen" }]],
+    blocks: [{ steps: {
+      ru: ["Разогрейте сковороду с небольшим количеством растительного масла.", "Выложите котлеты без размораживания и обжарьте на среднем огне по 3–4 минуты с каждой стороны.", "Добавьте 2–3 ст. ложки воды, убавьте огонь и накройте крышкой.", "Готовьте ещё 12–15 минут, перевернув один раз."],
+      sr: ["Zagrejte tiganj sa malo ulja.", "Stavite zamrznute pljeskavice, bez odmrzavanja, i pržite na srednjoj temperaturi po 3–4 minuta sa svake strane.", "Dodajte 2–3 kašike vode, smanjite temperaturu i poklopite.", "Pripremajte još 12–15 minuta, uz jedno okretanje."],
+      en: ["Heat a pan with a little vegetable oil.", "Add the patties straight from frozen and fry over medium heat for 3–4 minutes per side.", "Add 2–3 tablespoons of water, lower the heat and cover.", "Cook for another 12–15 minutes, turning once."] } }],
+    tip: { ru: "Подавайте с любимым гарниром или свежими овощами.", sr: "Poslužite uz omiljeni prilog ili sveže povrće.", en: "Serve with your favourite side or fresh vegetables." },
+  },
+  gnezda: {
+    title: { ru: "Гнёзда", sr: "Gnezda", en: "Nests" },
+    chips: [["oven", { ru: "Духовка 180 °C", sr: "Rerna 180 °C", en: "Oven 180 °C" }], ["timer", { ru: "20–25 мин", sr: "20–25 min", en: "20–25 min" }], ["snow", { ru: "Не размораживать", sr: "Bez odmrzavanja", en: "Cook from frozen" }]],
+    blocks: [{ steps: {
+      ru: ["Разогрейте духовку до 180 °C.", "Выложите гнёзда без размораживания на противень с пергаментом или в слегка смазанную маслом форму.", "Выпекайте 20–25 минут."],
+      sr: ["Zagrejte rernu na 180 °C.", "Stavite zamrznuta gnezda, bez odmrzavanja, na pleh obložen papirom za pečenje ili u posudu blago podmazanu uljem.", "Pecite 20–25 minuta."],
+      en: ["Preheat the oven to 180 °C.", "Place the nests straight from frozen on a tray lined with baking paper or in a lightly oiled dish.", "Bake for 20–25 minutes."] } }],
+    tip: { ru: "Подавайте с любимым гарниром, соусом или свежими овощами.", sr: "Poslužite uz omiljeni prilog, sos ili sveže povrće.", en: "Serve with your favourite side, sauce or fresh vegetables." },
+  },
+  bliny: {
+    title: { ru: "Блины", sr: "Palačinke", en: "Crepes" },
+    chips: [["pan", { ru: "Сковорода или духовка", sr: "Tiganj ili rerna", en: "Pan or oven" }], ["snow", { ru: "Не размораживать", sr: "Bez odmrzavanja", en: "Cook from frozen" }]],
+    blocks: [
+      { head: ["pan", { ru: "На сковороде · 5–6 мин", sr: "U tiganju · 5–6 min", en: "In a pan · 5–6 min" }], steps: {
+        ru: ["Разогрейте сковороду на среднем огне, при необходимости слегка смажьте маслом.", "Выложите замороженные блины и обжаривайте по 2–3 минуты с каждой стороны до золотистой корочки."],
+        sr: ["Zagrejte tiganj na srednjoj temperaturi i po potrebi ga blago premažite uljem.", "Stavite zamrznute palačinke i pržite po 2–3 minuta sa svake strane, dok ne dobiju zlatnu koricu."],
+        en: ["Heat a pan over medium heat and lightly oil it if needed.", "Add the frozen crepes and fry for 2–3 minutes per side until golden."] } },
+      { head: ["oven", { ru: "В духовке · 15–20 мин", sr: "U rerni · 15–20 min", en: "In the oven · 15–20 min" }], steps: {
+        ru: ["Разогрейте духовку до 180 °C.", "Выложите блины в форму или на противень с пергаментом и выпекайте 15–20 минут."],
+        sr: ["Zagrejte rernu na 180 °C.", "Stavite palačinke u posudu ili na pleh obložen papirom za pečenje i pecite 15–20 minuta."],
+        en: ["Preheat the oven to 180 °C.", "Place the crepes in a dish or on a lined tray and bake for 15–20 minutes."] } },
+    ],
+    tip: { ru: "Подавайте горячими со сметаной, вареньем или любимым соусом.", sr: "Poslužite tople, uz pavlaku, džem ili omiljeni sos.", en: "Serve hot with sour cream, jam or your favourite sauce." },
+  },
+  frikadelki: {
+    title: { ru: "Фрикадельки", sr: "Ćuftice", en: "Meatballs" },
+    chips: [["pan", { ru: "Сковорода или сотейник", sr: "Tiganj ili šerpa", en: "Pan or saucepan" }], ["timer", { ru: "20–27 мин", sr: "20–27 min", en: "20–27 min" }], ["snow", { ru: "Не размораживать", sr: "Bez odmrzavanja", en: "Cook from frozen" }]],
+    blocks: [{ steps: {
+      ru: ["Разогрейте сковороду или сотейник с небольшим количеством растительного масла.", "Выложите фрикадельки без размораживания и обжарьте со всех сторон 5–7 минут.", "Добавьте соус или 100–150 мл воды и накройте крышкой.", "Тушите на слабом огне 15–20 минут."],
+      sr: ["Zagrejte tiganj ili šerpu sa malo ulja.", "Dodajte zamrznute ćuftice, bez odmrzavanja, i pržite ih sa svih strana 5–7 minuta.", "Dodajte sos ili 100–150 ml vode i poklopite.", "Dinstajte na tihoj vatri 15–20 minuta."],
+      en: ["Heat a pan or saucepan with a little vegetable oil.", "Add the meatballs straight from frozen and brown on all sides for 5–7 minutes.", "Add sauce or 100–150 ml of water and cover.", "Simmer over low heat for 15–20 minutes."] } }],
+    tip: { ru: "Подавайте с гарниром — или сварите из них ароматный домашний суп.", sr: "Poslužite uz prilog — ili skuvajte ukusnu domaću supu.", en: "Serve with a side — or make a cosy homemade soup." },
+  },
+  zapekanka: {
+    title: { ru: "Запеканка", sr: "Poslastica od sira", en: "Cottage cheese bake" },
+    chips: [["oven", { ru: "Духовка 180 °C", sr: "Rerna 180 °C", en: "Oven 180 °C" }], ["timer", { ru: "15–20 мин", sr: "15–20 min", en: "15–20 min" }], ["fridge", { ru: "Разморозить 5–6 ч", sr: "Odmrznuti 5–6 h", en: "Thaw 5–6 h" }]],
+    blocks: [{ steps: {
+      ru: ["Разморозьте запеканку в холодильнике 5–6 часов.", "Разогрейте духовку до 180 °C.", "Накройте фольгой и готовьте 15–20 минут.", "Перед подачей дайте постоять 10 минут, чтобы запеканка сохранила форму."],
+      sr: ["Odmrznite u frižideru 5–6 sati.", "Zagrejte rernu na 180 °C.", "Prekrijte folijom i pecite 15–20 minuta.", "Pre serviranja ostavite da odstoji 10 minuta kako bi zadržala oblik."],
+      en: ["Thaw in the fridge for 5–6 hours.", "Preheat the oven to 180 °C.", "Cover with foil and bake for 15–20 minutes.", "Let it rest for 10 minutes before serving so it keeps its shape."] } }],
+    tip: { ru: "Приятного аппетита!", sr: "Prijatno!", en: "Enjoy!" },
+  },
+};
+const COOK_ICONS = {
+  pan: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="13" r="7"/><path d="M17 13h6"/></svg>',
+  oven: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="3"/><rect x="6.5" y="10" width="11" height="7.5" rx="1.5"/><path d="M7 6.5h.01M11 6.5h.01M15 6.5h2"/></svg>',
+  timer: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13.5" r="8"/><path d="M12 9.5v4l2.5 2M9.5 2.5h5"/></svg>',
+  snow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 4l3 2 3-2M9 20l3-2 3 2"/></svg>',
+  fridge: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="2" width="14" height="20" rx="2.5"/><path d="M5 10h14M8.5 5.5v2M8.5 13v3"/></svg>',
+};
+const L = o => (o && (o[LANG] || o.ru)) || "";
+function cookHTML(key){
+  const c = COOK[key]; if (!c) return "";
+  return `<div class="ck-kicker">${esc(t("cap_cook"))}</div><h4>${esc(L(c.title))}</h4>
+    <div class="ck-chips">${c.chips.map(([ic, txt]) => `<span class="${ic === "snow" || ic === "fridge" ? "cold" : ""}">${COOK_ICONS[ic]}${esc(L(txt))}</span>`).join("")}</div>
+    ${c.blocks.map(b => `${b.head ? `<div class="ck-head">${COOK_ICONS[b.head[0]]}${esc(L(b.head[1]))}</div>` : ""}
+      <ol class="ck-steps">${(b.steps[LANG] || b.steps.ru).map(s => `<li>${esc(s)}</li>`).join("")}</ol>`).join("")}
+    <div class="ck-tip">💚 ${esc(L(c.tip))}</div>`;
+}
+
+/* ============================================================
+   Шум (для рваного фронта таяния, тряски, блуждания)
+   ============================================================ */
+function hash(x, y){
+  let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263)) | 0;
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}
+function vnoise(x, y){
+  const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
+  const u = xf*xf*(3-2*xf), v = yf*yf*(3-2*yf);
+  const a = hash(xi,yi), b = hash(xi+1,yi), c = hash(xi,yi+1), d = hash(xi+1,yi+1);
+  return a + (b-a)*u + (c-a)*v + (a-b-c+d)*u*v;
+}
+function fbm(x, y){ return (vnoise(x,y)*.5 + vnoise(x*2.03,y*2.03)*.25 + vnoise(x*4.1,y*4.1)*.125) / .875; }
+const clamp = (v,a,b) => v < a ? a : v > b ? b : v;
+const ease = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t+2, 3)/2;
+const rnd = (a,b) => a + Math.random()*(b-a);
+
+/* ============================================================
+   ЛОГО: лёд → дрожь → тает верх → дрожь → тает всё → FEAST ёрзает, сыр тянется → замерзает
+   ============================================================ */
+const PTS = {"W":936,"H":588,"cut":0.5136,"spark":[[0.509,0.449],[0.806,0.609],[0.342,0.594],[0.734,0.143],[0.217,0.634],[0.489,0.488],[0.603,0.412],[0.514,0.636],[0.718,0.366],[0.668,0.577],[0.36,0.718],[0.463,0.423],[0.436,0.554],[0.239,0.828],[0.933,0.128],[0.356,0.607],[0.844,0.481],[0.637,0.413],[0.67,0.252],[0.468,0.699],[0.615,0.633],[0.746,0.628],[0.035,0.403],[0.2,0.861],[0.678,0.573],[0.665,0.219],[0.681,0.524],[0.194,0.519],[0.308,0.121],[0.122,0.605],[0.315,0.213],[0.163,0.286],[0.379,0.534],[0.922,0.711],[0.284,0.803],[0.272,0.282],[0.283,0.221],[0.287,0.84],[0.58,0.398],[0.322,0.835],[0.212,0.755],[0.87,0.301],[0.108,0.1],[0.222,0.707],[0.895,0.25],[0.78,0.332],[0.682,0.915],[0.252,0.753],[0.654,0.153],[0.714,0.794],[0.212,0.306],[0.324,0.23],[0.262,0.599],[0.186,0.582],[0.807,0.52],[0.157,0.338],[0.888,0.626],[0.808,0.372],[0.943,0.078],[0.547,0.575],[0.356,0.357],[0.629,0.418],[0.45,0.332],[0.344,0.486],[0.134,0.837],[0.673,0.611],[0.183,0.362],[0.245,0.665],[0.785,0.696],[0.94,0.088],[0.819,0.291],[0.847,0.245],[0.816,0.782],[0.373,0.136],[0.262,0.731],[0.722,0.133],[0.181,0.233],[0.115,0.245],[0.706,0.313],[0.717,0.765],[0.462,0.09],[0.377,0.673],[0.187,0.682],[0.713,0.184],[0.391,0.631],[0.128,0.82],[0.615,0.128],[0.226,0.641],[0.812,0.488],[0.232,0.757],[0.665,0.92],[0.277,0.338],[0.212,0.743],[0.071,0.874],[0.449,0.323],[0.884,0.235],[0.766,0.505],[0.957,0.097],[0.909,0.901],[0.274,0.716],[0.86,0.558],[0.604,0.801],[0.219,0.884],[0.319,0.612],[0.737,0.685],[0.712,0.274],[0.753,0.917],[0.915,0.66],[0.218,0.878],[0.271,0.886],[0.182,0.219],[0.409,0.495],[0.128,0.889],[0.371,0.485],[0.76,0.287],[0.111,0.049],[0.357,0.291],[0.736,0.422],[0.541,0.077],[0.923,0.185],[0.331,0.199],[0.516,0.702],[0.579,0.52],[0.296,0.747],[0.417,0.44],[0.911,0.653],[0.854,0.594],[0.22,0.82],[0.063,0.878],[0.858,0.085],[0.66,0.91],[0.875,0.92],[0.544,0.447],[0.689,0.451],[0.338,0.592],[0.309,0.417],[0.513,0.638],[0.538,0.774],[0.112,0.412],[0.128,0.044],[0.168,0.571],[0.65,0.167],[0.871,0.849],[0.098,0.209],[0.529,0.81],[0.301,0.821],[0.463,0.901],[0.256,0.221],[0.343,0.667],[0.425,0.923],[0.699,0.743],[0.077,0.264],[0.321,0.867],[0.371,0.352],[0.673,0.332],[0.16,0.595],[0.294,0.177],[0.372,0.367],[0.764,0.466],[0.355,0.257]],"dripHalf":[[0.017,0.558],[0.026,0.905],[0.034,0.957],[0.043,0.963],[0.051,0.963],[0.06,0.963],[0.068,0.961],[0.077,0.959],[0.085,0.959],[0.094,0.957],[0.103,0.949],[0.111,0.937],[0.12,0.918],[0.128,0.913],[0.137,0.903],[0.145,0.879],[0.154,0.818],[0.162,0.811],[0.171,0.808],[0.179,0.801],[0.188,0.793],[0.197,0.913],[0.205,0.952],[0.214,0.957],[0.222,0.954],[0.231,0.959],[0.239,0.961],[0.248,0.956],[0.256,0.954],[0.265,0.951],[0.274,0.932],[0.282,0.917],[0.291,0.876],[0.299,0.893],[0.308,0.917],[0.316,0.946],[0.325,0.952],[0.333,0.956],[0.342,0.961],[0.35,0.963],[0.359,0.959],[0.368,0.961],[0.376,0.961],[0.385,0.959],[0.393,0.947],[0.402,0.912],[0.41,0.91],[0.419,0.923],[0.427,0.935],[0.436,0.947],[0.444,0.954],[0.453,0.959],[0.462,0.961],[0.47,0.961],[0.479,0.964],[0.487,0.969],[0.496,0.971],[0.504,0.973],[0.513,0.968],[0.521,0.966],[0.53,0.966],[0.538,0.961],[0.547,0.952],[0.556,0.944],[0.564,0.937],[0.573,0.925],[0.581,0.908],[0.59,0.884],[0.598,0.857],[0.607,0.893],[0.615,0.908],[0.624,0.92],[0.632,0.937],[0.641,0.944],[0.65,0.949],[0.658,0.952],[0.667,0.961],[0.675,0.966],[0.684,0.966],[0.692,0.966],[0.701,0.968],[0.709,0.968],[0.718,0.966],[0.726,0.964],[0.735,0.963],[0.744,0.957],[0.752,0.947],[0.761,0.934],[0.769,0.922],[0.778,0.9],[0.786,0.862],[0.795,0.721],[0.803,0.777],[0.812,0.903],[0.821,0.913],[0.829,0.922],[0.838,0.935],[0.846,0.951],[0.855,0.956],[0.863,0.959],[0.872,0.961],[0.88,0.957],[0.889,0.959],[0.897,0.959],[0.906,0.961],[0.915,0.956],[0.923,0.908],[0.932,0.689],[0.94,0.689],[0.949,0.69],[0.957,0.682],[0.966,0.68],[0.974,0.672],[0.983,0.139]],"dripCooked":[[0.017,0.563],[0.026,0.968],[0.034,0.978],[0.043,0.978],[0.051,0.978],[0.06,0.978],[0.068,0.978],[0.077,0.978],[0.085,0.978],[0.094,0.974],[0.103,0.966],[0.111,0.954],[0.12,0.932],[0.128,0.833],[0.137,0.833],[0.145,0.835],[0.154,0.833],[0.162,0.83],[0.171,0.818],[0.179,0.799],[0.188,0.73],[0.197,0.968],[0.205,0.978],[0.214,0.978],[0.222,0.978],[0.231,0.978],[0.239,0.978],[0.248,0.978],[0.256,0.976],[0.265,0.964],[0.274,0.937],[0.282,0.869],[0.291,0.903],[0.299,0.944],[0.308,0.966],[0.316,0.978],[0.325,0.978],[0.333,0.978],[0.342,0.98],[0.35,0.98],[0.359,0.978],[0.368,0.978],[0.376,0.969],[0.385,0.854],[0.393,0.891],[0.402,0.912],[0.41,0.923],[0.419,0.939],[0.427,0.952],[0.436,0.961],[0.444,0.974],[0.453,0.976],[0.462,0.978],[0.47,0.978],[0.479,0.98],[0.487,0.98],[0.496,0.98],[0.504,0.98],[0.513,0.978],[0.521,0.978],[0.53,0.976],[0.538,0.973],[0.547,0.959],[0.556,0.949],[0.564,0.937],[0.573,0.925],[0.581,0.908],[0.59,0.886],[0.598,0.855],[0.607,0.867],[0.615,0.913],[0.624,0.935],[0.632,0.946],[0.641,0.954],[0.65,0.974],[0.658,0.976],[0.667,0.978],[0.675,0.98],[0.684,0.98],[0.692,0.98],[0.701,0.98],[0.709,0.98],[0.718,0.98],[0.726,0.98],[0.735,0.978],[0.744,0.976],[0.752,0.961],[0.761,0.957],[0.769,0.946],[0.778,0.93],[0.786,0.91],[0.795,0.864],[0.803,0.718],[0.812,0.733],[0.821,0.738],[0.829,0.946],[0.838,0.963],[0.846,0.973],[0.855,0.976],[0.863,0.978],[0.872,0.978],[0.88,0.978],[0.889,0.978],[0.897,0.978],[0.906,0.976],[0.915,0.968],[0.923,0.942],[0.932,0.689],[0.94,0.692],[0.949,0.69],[0.957,0.685],[0.966,0.682],[0.974,0.667],[0.983,0.134]]};
+const LOGO_SRC = ["ff_ice.webp", "ff_half.webp", "ff_cooked.webp"];
+// фон: мясной лого во всех стадиях + классический N&S
+const BG_LOGOS = [
+  { src: "ff_ns.webp",     ar: 460/640, op: [.10, .16] },
+  { src: "ff_cooked.webp", ar: 588/936, op: [.06, .12] },
+  { src: "ff_ns.webp",     ar: 460/640, op: [.10, .16] },
+  { src: "ff_ice.webp",    ar: 588/936, op: [.06, .12] },
+  { src: "ff_half.webp",   ar: 588/936, op: [.06, .12] },
+];
+
+const Logo = (() => {
+  const LW = PTS.W, LH = PTS.H;            // логотип в «логотипных» единицах (пиксели исходника)
+  const PX = 90, PT = 110, PB = 230;        // поля канваса под тряску, пар и капли
+  const CUT = PTS.cut * LH;                // линия разреза по середине сыра
+  const box = document.getElementById("logoBox");
+  const cv  = document.getElementById("logoCanvas");
+  const ctx = cv.getContext("2d");
+  const imgs = LOGO_SRC.map(src => { const i = new Image(); i.src = src; return i; });
+
+  const mk = (w,h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
+  const bufA = mk(1,1), bA = bufA.getContext("2d");
+  const bufB = mk(1,1), bB = bufB.getContext("2d");
+  const GW = 156, GH = 98;
+  const maskCv  = mk(GW,GH), maskCtx  = maskCv.getContext("2d"),  maskData  = maskCtx.createImageData(GW,GH);
+  const sheenCv = mk(GW,GH), sheenCtx = sheenCv.getContext("2d"), sheenData = sheenCtx.createImageData(GW,GH);
+
+  // спрайт пара
+  const puff = mk(64,64); { const g = puff.getContext("2d"); const gr = g.createRadialGradient(32,32,0,32,32,32);
+    gr.addColorStop(0,"rgba(255,255,255,.55)"); gr.addColorStop(.5,"rgba(235,245,255,.22)"); gr.addColorStop(1,"rgba(255,255,255,0)");
+    g.fillStyle = gr; g.fillRect(0,0,64,64); }
+
+  let S = 1;   // device px на единицу логотипа
+  function resize(){
+    const w = box.clientWidth; if (!w) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    const s = w / LW; S = s * dpr;
+    Object.assign(cv.style, { left: -PX*s+"px", top: -PT*s+"px", width: (LW+2*PX)*s+"px", height: (LH+PT+PB)*s+"px" });
+    cv.width = Math.round((LW+2*PX)*S); cv.height = Math.round((LH+PT+PB)*S);
+    bufA.width = bufB.width = Math.round(LW*S); bufA.height = bufB.height = Math.round(LH*S);
+  }
+
+  // карты порогов для фронта таяния/замерзания
+  function buildT(kind){
+    const T = new Float32Array(GW*GH), c = PTS.cut; let mn = 1e9, mx = -1e9;
+    for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++){
+      const u = x/(GW-1), v = y/(GH-1);
+      const n = fbm(u*5 + 11, v*3.2 + 3) - .5;
+      const f = fbm(u*24 + 7, v*1.3 + (kind === "melt2" ? 40 : 0)) - .5;   // «пальцы» подтёков
+      let t;
+      if (kind === "melt1"){ const b = v < c ? .8*v/c : .8 + .2*(v-c)/(1-c); t = b + .13*n + .12*f*(v < c ? 1 : .4); }
+      else if (kind === "melt2"){ const b = (v >= c ? .14 + .86*(v-c)/(1-c) : .14*(c-v)/c) + .1*Math.abs(u-.5); t = b + .2*n + .12*f; }
+      else { const side = 1 - Math.abs(u-.5)*2; const b = .58*(1-v) + .42*side; t = b + .24*(fbm(u*13+5, v*9+1) - .5); }
+      T[y*GW+x] = t; if (t < mn) mn = t; if (t > mx) mx = t;
+    }
+    for (let i = 0; i < T.length; i++) T[i] = (T[i]-mn)/(mx-mn);
+    return T;
+  }
+  const TM = { melt1: buildT("melt1"), melt2: buildT("melt2"), freeze: buildT("freeze") };
+  const tAt = (T, u, v) => T[Math.round(clamp(v,0,1)*(GH-1))*GW + Math.round(clamp(u,0,1)*(GW-1))];
+
+  function updateMask(T, p, tint){
+    const md = maskData.data, sd = sheenData.data, soft = .045, band = .075;
+    for (let i = 0, j = 0; i < T.length; i++, j += 4){
+      const d = p - T[i];
+      md[j] = md[j+1] = md[j+2] = 255; md[j+3] = 255 * clamp(d/soft, 0, 1);
+      const sh = clamp(1 - Math.abs(d)/band, 0, 1);
+      sd[j] = tint[0]; sd[j+1] = tint[1]; sd[j+2] = tint[2]; sd[j+3] = 255 * sh * sh;
+    }
+    maskCtx.putImageData(maskData, 0, 0); sheenCtx.putImageData(sheenData, 0, 0);
+  }
+
+  // ---------- таймлайн ----------
+  const SEQ = [
+    { k: "hold",   img: 0, dur: 2300 },
+    { k: "shiver", img: 0, dur: 1150 },
+    { k: "morph",  from: 0, to: 1, T: "melt1", dur: 1350, tint: [210,240,255] },
+    { k: "hold",   img: 1, dur: 2500 },
+    { k: "shiver", img: 1, dur: 1150 },
+    { k: "morph",  from: 1, to: 2, T: "melt2", dur: 1450, tint: [255,236,190] },
+    { k: "party",  img: 2, dur: 7200 },
+    { k: "chill",  img: 2, dur: 1100 },
+    { k: "morph",  from: 2, to: 0, T: "freeze", dur: 1600, tint: [190,232,255] },
+  ];
+  let si = 0, segStart = 0, last = 0, started = false;
+
+  // ---------- частицы ----------
+  const P = [];
+  const sparkPick = (filter) => {
+    for (let k = 0; k < 12; k++){ const p = PTS.spark[(Math.random()*PTS.spark.length)|0]; if (!filter || filter(p)) return p; }
+    return null;
+  };
+  function spawn(type, x, y, o = {}){ P.push(Object.assign({ type, x, y, vx: 0, vy: 0, life: 0, max: 1, size: 4, rot: 0, vr: 0 }, o)); }
+
+  // ---------- FEAST «ёрзает» (пружина) ----------
+  const W = { x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0, next: 0 };
+  function wobbleTarget(big){
+    if (big || Math.random() < .55){ W.tx = rnd(-20,20); W.ty = rnd(-72,-30); }
+    else { W.tx = rnd(-24,24); W.ty = rnd(-8,5); }
+  }
+
+  function enter(seg){
+    if (seg.k === "morph" && seg.T !== "freeze"){
+      const region = seg.T === "melt1" ? (p => p[1] < PTS.cut) : (p => p[1] > PTS.cut);
+      for (let i = 0; i < 16; i++){ const p = sparkPick(region); if (!p) continue;
+        const a = rnd(-Math.PI, 0);
+        spawn("chip", p[0]*LW, p[1]*LH, { vx: Math.cos(a)*rnd(160,420), vy: Math.sin(a)*rnd(200,460), max: rnd(.7,1.1), size: rnd(7,15), rot: rnd(0,6), vr: rnd(-12,12) }); }
+    }
+    if (seg.k === "party"){ W.x = W.y = W.vx = W.vy = 0; W.next = 450; wobbleTarget(true); }
+  }
+
+  function poke(){
+    const seg = SEQ[si]; haptic.tap();
+    if (seg.k === "party"){ wobbleTarget(true); W.ty -= 12; W.next = 700; }
+    else if (seg.k === "hold"){ segStart -= (seg.dur - 40); }
+  }
+  box.addEventListener("pointerdown", poke);
+
+  // ---------- рисование ----------
+  function drawSplit(img){
+    // низ (FROST + нижняя половина сыра)
+    ctx.drawImage(img, 0, CUT, LW, LH-CUT, 0, CUT, LW, LH-CUT);
+    const dx = W.x, dy = W.y, h0 = 18;
+    const yT = CUT - h0 + dy, yB = CUT + h0, Hd = yB - yT;
+    const stretch = Math.max(0, -dy - 4);
+    const neck = Math.min(stretch * 1.7, 110);
+    // тянущаяся полоса сыра: режем на тонкие ломтики, каждый сдвигаем и сужаем — получается гладкая «шея»
+    const N = Math.round(clamp(Hd * S / 1.2, 14, 90));
+    // края полосы тянутся меньше, середина — сильнее: стык с верхом и низом не виден
+    const r = Hd / (2*h0), kk = clamp(r - 1, -.6, .9);
+    const sOf = t => t + kk * Math.sin(2*Math.PI*t) / (2*Math.PI);
+    for (let i = 0; i < N; i++){
+      const t0 = i/N, t1 = (i+1)/N, tm = (i+.5)/N;
+      const shift = dx * (1 - tm), inset = neck * Math.pow(Math.sin(Math.PI*tm), 1.3);
+      const s0 = sOf(t0), s1 = sOf(t1);
+      ctx.drawImage(img, 0, CUT - h0 + 2*h0*s0, LW, Math.max(.3, 2*h0*(s1 - s0)), inset + shift, yT + Hd*t0, LW - 2*inset, Hd/N + .9);
+    }
+    // нити сыра у краёв — видны в «шее», когда FEAST тянет вверх
+    if (stretch > 5){
+      ctx.save(); ctx.lineCap = "round";
+      const k = clamp((stretch-5)/22, 0, 1), now = performance.now();
+      const ends = [[58, 1], [LW-58, -1]];
+      ends.forEach(([xe, dir], side) => {
+        for (let j = 0; j < 3; j++){
+          const x0 = xe + dir * (8 + j * neck * .32);
+          const sag = dir * (4 + stretch*.22) * Math.sin(now/380 + j*1.7 + side);
+          const g = ctx.createLinearGradient(0, yT, 0, yB);
+          g.addColorStop(0, `rgba(255,214,90,${.95*k})`); g.addColorStop(.5, `rgba(255,196,60,${.75*k})`); g.addColorStop(1, `rgba(255,214,90,${.95*k})`);
+          ctx.strokeStyle = g; ctx.lineWidth = Math.max(1.8, 6 - stretch*.07 - j);
+          ctx.beginPath(); ctx.moveTo(x0 + dx, yT + 4);
+          ctx.quadraticCurveTo(x0 + dx*.5 + sag, (yT+yB)/2, x0, yB - 3); ctx.stroke();
+        }
+      });
+      ctx.restore();
+    }
+    // верх (FEAST + верхняя половина сыра)
+    ctx.drawImage(img, 0, 0, LW, CUT, dx, dy, LW, CUT);
+  }
+
+  function drawMorph(seg, p){
+    const T = TM[seg.T];
+    updateMask(T, p, seg.tint);
+    const from = imgs[seg.from], to = imgs[seg.to];
+    // старое — с вырезанной уже растаявшей частью
+    bA.setTransform(1,0,0,1,0,0); bA.globalCompositeOperation = "source-over"; bA.clearRect(0,0,bufA.width,bufA.height);
+    bA.setTransform(S,0,0,S,0,0); bA.drawImage(from,0,0,LW,LH);
+    bA.globalCompositeOperation = "destination-out"; bA.drawImage(maskCv,0,0,LW,LH);
+    ctx.drawImage(bufA,0,0,LW,LH);
+    // новое — только в растаявшей части
+    bA.setTransform(1,0,0,1,0,0); bA.globalCompositeOperation = "source-over"; bA.clearRect(0,0,bufA.width,bufA.height);
+    bA.setTransform(S,0,0,S,0,0); bA.drawImage(to,0,0,LW,LH);
+    bA.globalCompositeOperation = "destination-in"; bA.drawImage(maskCv,0,0,LW,LH);
+    bA.globalCompositeOperation = "source-over";
+    ctx.drawImage(bufA,0,0,LW,LH);
+    // мокрый блик по фронту
+    bB.setTransform(1,0,0,1,0,0); bB.globalCompositeOperation = "source-over"; bB.clearRect(0,0,bufB.width,bufB.height);
+    bB.setTransform(S,0,0,S,0,0); bB.drawImage(sheenCv,0,0,LW,LH);
+    bB.globalCompositeOperation = "destination-in"; bB.drawImage(p < .5 ? from : to,0,0,LW,LH);
+    bB.globalCompositeOperation = "source-over";
+    ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = .6; ctx.drawImage(bufB,0,0,LW,LH); ctx.restore();
+  }
+
+  function drawParticles(dt){
+    for (let i = P.length - 1; i >= 0; i--){
+      const q = P[i]; q.life += dt;
+      if (q.life >= q.max){ P.splice(i,1); continue; }
+      const t = q.life / q.max;
+      if (q.type === "drop"){
+        if (q.life < q.hang){ q.size = q.r * (q.life/q.hang); }
+        else { q.vy += 1500*dt; q.y += q.vy*dt; }
+        if (q.y > LH + PB - 30) { P.splice(i,1); continue; }
+        const a = q.life < q.hang ? .9 : .9 * clamp(1 - (q.y - LH)/(PB-30), 0, 1);
+        const r = q.size, st = q.life < q.hang ? 1 : 1 + clamp(q.vy/900, 0, 1.2);
+        ctx.save(); ctx.translate(q.x, q.y); ctx.scale(1, st);
+        ctx.fillStyle = `rgba(190,232,255,${a*.8})`;
+        ctx.beginPath(); ctx.moveTo(0,-r*1.9); ctx.quadraticCurveTo(r*1.05,-r*.2,r,r*.25);
+        ctx.arc(0,r*.25,r,0,Math.PI); ctx.quadraticCurveTo(-r*1.05,-r*.2,0,-r*1.9); ctx.fill();
+        ctx.fillStyle = `rgba(255,255,255,${a*.9})`; ctx.beginPath(); ctx.arc(-r*.35,r*.05,r*.28,0,7); ctx.fill();
+        ctx.restore(); continue;
+      }
+      q.vy += (q.g || 0)*dt; q.x += q.vx*dt; q.y += q.vy*dt; q.rot += q.vr*dt;
+      if (q.type === "steam"){
+        const s = q.size * (1 + t*1.6);
+        ctx.globalAlpha = q.a * Math.sin(Math.PI*t);
+        ctx.drawImage(puff, q.x - s/2, q.y - s/2, s, s); ctx.globalAlpha = 1;
+      } else if (q.type === "dust" || q.type === "snow"){
+        ctx.fillStyle = `rgba(230,246,255,${(1-t)*.9})`;
+        ctx.beginPath(); ctx.arc(q.x, q.y, q.size, 0, 7); ctx.fill();
+      } else if (q.type === "chip"){
+        ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(q.rot); ctx.globalAlpha = 1 - t*t;
+        ctx.fillStyle = "rgba(200,238,255,.85)"; ctx.strokeStyle = "rgba(255,255,255,.95)"; ctx.lineWidth = 1.5;
+        const s = q.size; ctx.beginPath(); ctx.moveTo(0,-s); ctx.lineTo(s*.7,s*.5); ctx.lineTo(-s*.5,s*.7); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.restore();
+      } else if (q.type === "glint"){
+        const k = Math.sin(Math.PI*t), s = q.size*k;
+        ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.translate(q.x, q.y); ctx.rotate(q.rot);
+        const gr = ctx.createRadialGradient(0,0,0,0,0,s*1.4); gr.addColorStop(0,`rgba(255,255,255,${.7*k})`); gr.addColorStop(1,"rgba(160,220,255,0)");
+        ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(0,0,s*1.4,0,7); ctx.fill();
+        ctx.fillStyle = `rgba(255,255,255,${k})`;
+        ctx.beginPath(); ctx.moveTo(0,-s*2.2); ctx.lineTo(s*.18,0); ctx.lineTo(0,s*2.2); ctx.lineTo(-s*.18,0); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(-s*2.2,0); ctx.lineTo(0,s*.18); ctx.lineTo(s*2.2,0); ctx.lineTo(0,-s*.18); ctx.closePath(); ctx.fill();
+        ctx.restore();
+      }
+    }
+  }
+
+  function emit(seg, el, dt){
+    const e = el / seg.dur, R = (rate) => Math.random() < rate*dt;
+    if (seg.k === "hold" && seg.img === 0 && R(4.5)){ const p = sparkPick(); p && spawn("glint", p[0]*LW, p[1]*LH, { max: rnd(.5,.8), size: rnd(7,13), rot: rnd(0,.6) }); }
+    if (seg.k === "hold" && seg.img === 1){
+      if (R(2.2)){ const p = sparkPick(q => q[1] > PTS.cut + .05); p && spawn("glint", p[0]*LW, p[1]*LH, { max: rnd(.5,.8), size: rnd(6,11), rot: rnd(0,.6) }); }
+      if (el < 1600 && R(3.5)) drop(PTS.dripHalf);
+    }
+    if (seg.k === "shiver"){
+      const filt = seg.img === 1 ? (q => q[1] > PTS.cut) : null;
+      if (R(10 + 55*e)){ const p = sparkPick(filt); p && spawn("dust", p[0]*LW + rnd(-10,10), p[1]*LH, { vx: rnd(-30,30), vy: rnd(10,80), g: 260, max: rnd(.6,1.2), size: rnd(1.6,3.4) }); }
+      if (seg.img === 0 && R(3)){ const p = sparkPick(); p && spawn("glint", p[0]*LW, p[1]*LH, { max: .45, size: rnd(6,10) }); }
+    }
+    if (seg.k === "morph"){
+      const p = morphP(e), T = TM[seg.T];
+      if (seg.T === "freeze"){
+        for (let k = 0; k < 2; k++){ const q = sparkPick(q => Math.abs(tAt(T,q[0],q[1]) - p) < .06); if (q && R(16)) spawn("glint", q[0]*LW, q[1]*LH, { max: rnd(.4,.7), size: rnd(6,12), rot: rnd(0,.6) }); }
+      } else {
+        for (let k = 0; k < 3; k++){ const q = sparkPick(q => Math.abs(tAt(T,q[0],q[1]) - p) < .06);
+          if (q && R(14)) spawn("steam", q[0]*LW + rnd(-12,12), q[1]*LH, { vx: rnd(-20,20), vy: rnd(-110,-60), max: rnd(.9,1.5), size: rnd(60,110), a: rnd(.5,.85) }); }
+        if (seg.T === "melt2" && e > .45 && R(7)) drop(PTS.dripCooked);
+        if (seg.T === "melt1" && e > .6 && R(3)) drop(PTS.dripHalf);
+      }
+    }
+    if (seg.k === "party"){
+      if (el < 1800 && R(4)) drop(PTS.dripCooked);
+      if (R(2.4)){ const p = sparkPick(q => q[1] < .2); p && spawn("steam", p[0]*LW, p[1]*LH - 20, { vx: rnd(-12,12), vy: rnd(-70,-40), max: rnd(1.4,2.2), size: rnd(50,90), a: rnd(.18,.32) }); }
+    }
+    if (seg.k === "chill" && R(26)) spawn("snow", rnd(-40, LW+40), rnd(-60,-10), { vx: rnd(-20,20), vy: rnd(90,200), max: rnd(1.2,2), size: rnd(1.5,3.2) });
+  }
+  function drop(list){ const p = list[(Math.random()*list.length)|0]; spawn("drop", p[0]*LW, p[1]*LH - 3, { r: rnd(4.5,8), hang: rnd(.25,.55), max: 3, vy: 0 }); }
+  const morphP = e => -.08 + 1.16 * ease(clamp(e,0,1));
+
+  function frame(now){
+    requestAnimationFrame(frame);
+    if (!started) return;
+    let dt = Math.min(.05, (now - last)/1000); last = now;
+    if (now - segStart > SEQ[si].dur + 4000) segStart = now;           // вкладка спала — не догоняем
+    let seg = SEQ[si], el = now - segStart;
+    while (el >= seg.dur){ segStart += seg.dur; el -= seg.dur; si = (si+1) % SEQ.length; seg = SEQ[si]; enter(seg); }
+    const e = el / seg.dur;
+
+    // тряска
+    let amp = 0;
+    if (seg.k === "shiver") amp = 1.5 + 10*e*e + (e > .8 ? 5*(e-.8)/.2 : 0);
+    if (seg.k === "chill")  amp = 3*Math.sin(Math.PI*e);
+    if (seg.k === "morph" && el < 500) amp = 14 * (1 - el/500) * (seg.T === "freeze" ? .35 : 1);
+    const tt = now * .045;
+    const sx = amp * (vnoise(tt, 1.7)*2 - 1), sy = amp * (vnoise(tt, 9.3)*2 - 1) * .7, rot = amp * .0011 * (vnoise(tt, 4.1)*2 - 1);
+    let sc = 1;
+    if (seg.k === "morph" && seg.to === 2) sc = 1 + .045*Math.sin(Math.PI*clamp((e-.55)/.45,0,1));
+
+    // пружина FEAST
+    if (seg.k === "party"){
+      W.next -= dt*1000;
+      if (seg.dur - el < 1100){ W.tx = 0; W.ty = 0; }
+      else if (W.next <= 0){ wobbleTarget(false); W.next = rnd(480, 1050); }
+      const k = 190, c = 10.5;
+      W.vx += (k*(W.tx - W.x) - c*W.vx)*dt; W.vy += (k*(W.ty - W.y) - c*W.vy)*dt;
+      W.x += W.vx*dt; W.y += W.vy*dt;
+      if (seg.dur - el < 260){ const f = (seg.dur - el)/260; W.x *= f; W.y *= f; }
+    } else { W.x = W.y = W.vx = W.vy = 0; }
+
+    emit(seg, el, dt);
+
+    ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,cv.width,cv.height);
+    ctx.setTransform(S,0,0,S,PX*S,PT*S);
+    ctx.save();
+    ctx.translate(LW/2 + sx, LH/2 + sy); ctx.rotate(rot); ctx.scale(sc, sc); ctx.translate(-LW/2, -LH/2);
+    if (seg.k === "morph") drawMorph(seg, morphP(e));
+    else if (seg.k === "party") drawSplit(imgs[2]);
+    else ctx.drawImage(imgs[seg.img], 0, 0, LW, LH);
+    ctx.restore();
+    drawParticles(dt);
+  }
+
+  function start(){
+    resize(); window.addEventListener("resize", resize);
+    // ширина лого зависит от надписи NOVI SAD, а шрифт догружается позже — пересчитываем канвас при любом изменении
+    if (window.ResizeObserver) new ResizeObserver(() => resize()).observe(box);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(resize);
+    if (reduceMotion){ const f = () => { ctx.setTransform(S,0,0,S,PX*S,PT*S); ctx.drawImage(imgs[2],0,0,LW,LH); }; imgs[2].complete ? f() : imgs[2].onload = f; return; }
+    Promise.all(imgs.map(i => i.decode ? i.decode().catch(()=>{}) : Promise.resolve())).then(() => {
+      started = true; last = segStart = performance.now(); enter(SEQ[0]);
+    });
+    requestAnimationFrame(frame);
+  }
+  return { start };
+})();
+
+/* ============================================================
+   ФОН: полупрозрачные фистфросты ездят, крутятся, дышат
+   ============================================================ */
+const Floaters = (() => {
+  const layer = document.getElementById("bgLayer");
+  const F = [];
+  function start(){
+    const n = Math.round(clamp(innerWidth*innerHeight/55000, 7, 13));
+    for (let i = 0; i < n; i++){
+      const L = BG_LOGOS[i % BG_LOGOS.length];
+      const el = new Image(); el.src = L.src; el.alt = "";
+      const w = rnd(80, 190); el.style.width = w + "px"; el.style.opacity = rnd(L.op[0], L.op[1]).toFixed(3);
+      layer.appendChild(el);
+      F.push({ el, w, h: w*L.ar, x: rnd(0, innerWidth), y: rnd(0, innerHeight), a: rnd(0, 6.28),
+        v: rnd(12, 30), rot: rnd(-30, 30), vr: rnd(5, 18) * (Math.random() < .5 ? -1 : 1),
+        s0: rnd(.8, 1.15), sa: rnd(.12, .3), sw: rnd(.25, .6), ph: rnd(0, 6.28), seed: i*13.7 });
+    }
+    if (reduceMotion){ F.forEach(place); return; }
+    let last = performance.now();
+    (function loop(now){
+      const dt = Math.min(.05, (now - last)/1000); last = now; const t = now/1000;
+      const W = innerWidth, H = innerHeight;
+      for (const f of F){
+        f.a += (vnoise(t*.18, f.seed) - .5) * 2.4 * dt;
+        f.x += Math.cos(f.a)*f.v*dt; f.y += Math.sin(f.a)*f.v*dt; f.rot += f.vr*dt;
+        const m = f.w;
+        if (f.x < -m) f.x = W + m; else if (f.x > W + m) f.x = -m;
+        if (f.y < -m) f.y = H + m; else if (f.y > H + m) f.y = -m;
+        f.s = f.s0 * (1 + f.sa*Math.sin(t*f.sw + f.ph));
+        place(f);
+      }
+      requestAnimationFrame(loop);
+    })(last);
+  }
+  function place(f){ f.el.style.transform = `translate3d(${f.x - f.w/2}px,${f.y - f.h/2}px,0) rotate(${f.rot}deg) scale(${f.s || f.s0})`; }
+  return { start };
+})();
+
+/* ============================================================
+   ВИТРИНА
+   ============================================================ */
+// Запасной каталог: показывается, пока грузится таблица, или если она недоступна
+const FALLBACK_PRODUCTS = [
+  { id: 1, name_sr: "Pileće sa povrćem", name_en: "Chicken & veggie", desc_sr: "Sočne pileće pljeskavice sa svežim povrćem.", desc_en: "Juicy chicken patties with fresh vegetables.", category: "Котлеты", name: "Куриные с овощами", price: 650, desc: "Сочные куриные котлеты со свежими овощами.", weight: "6 шт · 480 г", images: ["images/p1_1.webp", "images/p1_2.webp", "images/p1_3.webp"] },
+  { id: 2, name_sr: "Klasične pileće", name_en: "Classic chicken", desc_sr: "Nežne pileće pljeskavice po klasičnom receptu.", desc_en: "Tender chicken patties, classic recipe.", category: "Котлеты", name: "Куриные классические", price: 650, desc: "Нежные куриные котлеты по классическому рецепту.", weight: "6 шт · 480 г", images: ["images/p2_1.webp", "images/p2_2.webp", "images/p2_3.webp"] },
+  { id: 3, name_sr: "Gnezdo sa ananasom", name_en: "Pineapple nest", desc_sr: "Sočna pljeskavica sa ananasom i kačkavaljem.", desc_en: "Juicy patty topped with pineapple and cheese.", category: "Котлеты", name: "Гнездо с ананасом", price: 770, desc: "Сочная котлета под ананасом и сыром.", weight: "4 шт · 500 г", images: ["images/p3_1.webp", "images/p3_2.webp", "images/p3_3.webp"] },
+  { id: 4, name_sr: "Gnezdo sa paradajzom", name_en: "Tomato nest", desc_sr: "Pljeskavica sa paradajzom i kačkavaljem.", desc_en: "Patty topped with tomato and cheese.", category: "Котлеты", name: "Гнездо с помидором", price: 770, desc: "Котлета со томатом и сыром.", weight: "4 шт · 500 г", images: ["images/p4_1.webp", "images/p4_2.webp", "images/p4_3.webp"] },
+  { id: 5, name_sr: "Gnezdo sa pečurkama", name_en: "Mushroom nest", desc_sr: "Pljeskavica sa pečurkama pod kačkavaljem.", desc_en: "Patty with mushrooms under a cheese crust.", category: "Котлеты", name: "Гнездо с грибами", price: 850, desc: "Котлета с грибами под сыром.", weight: "4 шт · 500 г", images: ["images/p5_1.webp", "images/p5_2.webp", "images/p5_3.webp"] },
+  { id: 6, name_sr: "Medići (za decu)", name_en: "Teddy bears (kids)", desc_sr: "Mini pljeskavice za decu.", desc_en: "Mini patties for kids.", category: "Котлеты", name: "Мишки (детские)", price: 550, desc: "Детские мини-котлетки.", weight: "", images: ["images/p6_1.webp", "images/p6_2.webp", "images/p6_3.webp"] },
+  { id: 7, name_sr: "Klasične pileće", name_en: "Classic chicken", desc_sr: "Pileće ćuftice.", desc_en: "Chicken meatballs.", category: "Фрикадельки", name: "Куриные классические", price: 700, desc: "Куриные фрикадельки.", weight: "500 г", images: ["images/p7_1.webp", "images/p7_2.webp", "images/p7_3.webp"] },
+  { id: 8, name_sr: "Pileće sa povrćem", name_en: "Chicken & veggie", desc_sr: "Ćuftice sa povrćem.", desc_en: "Meatballs with vegetables.", category: "Фрикадельки", name: "Куриные с овощами", price: 800, desc: "Фрикадельки с овощами.", weight: "500 г", images: ["images/p8_1.webp", "images/p8_2.webp", "images/p8_3.webp"] },
+  { id: 9, name_sr: "Sir i šunka", name_en: "Cheese & ham", desc_sr: "Palačinke sa šunkom i sirom.", desc_en: "Crepes with ham and cheese.", category: "Блины", name: "Сыр + Ветчина", price: 1000, desc: "Блинчики с ветчиной и сыром.", weight: "8 шт · 720 г", ready: ["images/p9_1.webp", "images/p9_2.webp"], images: ["images/p9_3.webp"] },
+  { id: 10, name_sr: "Žulijen", name_en: "Julienne", desc_sr: "Palačinke sa piletinom i pečurkama.", desc_en: "Crepes with chicken and mushrooms.", category: "Блины", name: "Жульен", price: 1000, desc: "Блинчики с курицей и грибами.", weight: "8 шт · 720 г", ready: ["images/p10_1.webp", "images/p10_2.webp"], images: ["images/p10_3.webp"] },
+  { id: 11, name_sr: "Jabuka i cimet", name_en: "Apple & cinnamon", desc_sr: "Palačinke sa jabukom i cimetom.", desc_en: "Crepes with apple and cinnamon.", category: "Блины", name: "Яблоко + Корица", price: 850, desc: "Блины с яблоком и корицей.", weight: "8 шт · 720 г", ready: ["images/p11_1.webp", "images/p11_2.webp"], images: ["images/p11_3.webp"] },
+  { id: 12, name_sr: "Sveži sir", name_en: "Cottage cheese", desc_sr: "Palačinke sa svežim sirom.", desc_en: "Crepes with cottage cheese.", category: "Блины", name: "Творог", price: 850, desc: "Блинчики с творогом.", weight: "8 шт · 720 г", ready: ["images/p12_1.webp", "images/p12_2.webp"], images: ["images/p12_3.webp"] },
+  { id: 13, name_sr: "Bez nadeva (kom)", name_en: "Plain (each)", desc_sr: "Tanke palačinke (1 kom).", desc_en: "Thin crepes (1 pc).", category: "Блины", name: "БЕЗ начинки (шт)", price: 35, desc: "Тонкие блинчики (1 шт).", weight: "1 шт", images: ["images/p13_1.webp", "images/p13_2.webp", "images/p13_3.webp"] },
+  { id: 14, name_sr: "Klasična", name_en: "Classic", desc_sr: "Zapečena poslastica od svežeg sira.", desc_en: "Baked cottage cheese dessert.", category: "Запеканка", name: "Творог Классич", price: 600, desc: "Творожная запеканка.", weight: "500 г", images: [] },
+  { id: 15, name_sr: "Sa višnjama", name_en: "With sour cherries", desc_sr: "Poslastica od svežeg sira sa višnjama.", desc_en: "Cottage cheese bake with sour cherries.", category: "Запеканка", name: "Творог + Вишня", price: 650, desc: "Запеканка с вишней.", weight: "500 г", ready: ["images/p15_1.webp", "images/p15_2.webp", "images/p15_3.webp"], images: [] }
+];
+const CFG = window.FF_CONFIG || {};
+const API_URL = CFG.API_URL || "";   // только из config.js: подмена через ?api= в ссылке закрыта
+
+/* ---- статистика посещений → лист ПОСЕЩЕНИЯ витринной таблицы ---- */
+// Только внутри Telegram и с подписью. Шлём «снимок» визита: при открытии, при открытии оформления,
+// после заявки и при сворачивании (sendBeacon). Одинаковый снимок второй раз не шлём.
+// Кто, откуда и по какой ссылке — сервер берёт из подписи Telegram, витрина это не присылает.
+// Ответ не ждём, ошибки глушим — на работу витрины статистика не влияет.
+let LIVE_IDS = false;   // id товаров = строки КАТАЛОГА только после загрузки каталога из таблицы
+const Stats = (() => {
+  const on = !!(API_URL && inTelegram && tg && tg.initData);
+  let sid = "";
+  try { sid = Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(16).padStart(2, "0")).join(""); }
+  catch(e){ sid = (Date.now().toString(16) + Math.random().toString(16).slice(2)).slice(0, 16); }
+  const st = { stage: 1, views: [], adds: [], order: "" };
+  let lastSent = "";
+  function send(beacon){
+    if (!on) return;
+    const body = JSON.stringify({ kind: "stat", initData: tg.initData, stat: { sid, stage: st.stage,
+      views: st.views.slice(0, 40), adds: st.adds.slice(0, 40), order: st.order, lang: LANG, platform: String(tg.platform || "") } });
+    if (body === lastSent) return;
+    lastSent = body;
+    try {
+      if (beacon && navigator.sendBeacon && navigator.sendBeacon(API_URL, new Blob([body], { type: "text/plain;charset=utf-8" }))) return;
+      fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body, keepalive: true }).catch(() => {});
+    } catch(e){}
+  }
+  const up = n => { if (n > st.stage) st.stage = n; };
+  const add = (list, id) => { id = +id; if (LIVE_IDS && id > 0 && !list.includes(id)) list.push(id); };
+  return {
+    open(){ send(false); },
+    view(id){ add(st.views, id); up(2); },
+    add(id){ add(st.adds, id); up(3); },
+    checkout(){ up(4); send(false); },
+    sent(orderId){ up(5); st.order = String(orderId || ""); send(false); },
+    flush(){ send(true); },
+  };
+})();
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") Stats.flush(); });
+window.addEventListener("pagehide", () => Stats.flush());
+// эмодзи категорий: если категории нет в списке — берётся 🍽 (или эмодзи в начале названия категории в таблице)
+const CAT_EMOJI = Object.assign({ "Котлеты": "🥩", "Фрикадельки": "🧆", "Блины": "🥞", "Запеканка": "🍰", "Пельмени": "🥟", "Вареники": "🥟", "Супы": "🍲", "Десерты": "🍰", "Наборы": "🎁" }, CFG.CAT_EMOJI || {});
+const catEmoji = c => CAT_EMOJI[c] || ((c.match(/^\p{Extended_Pictographic}/u) || [])[0]) || "🍽";
+const catLabel = c => trCat(c);
+let ZONES = [{ name: "Нови-Сад", fee: 350, free_from: 2000 }, { name: "Пригород", fee: 350 }];
+let PICKUP = { title: "Рядом с кофейней Freeshka", address: "Bulevar oslobođenja 94, Novi Sad",
+  note: "С кофейней мы никак не связаны — просто удобная точка встречи.",
+  map: "https://www.google.com/maps/search/?api=1&query=45.2469744,19.839275", lat: 45.2469744, lng: 19.839275 };
+// Карточка «Как приготовить» — последний слайд карусели, подбирается по типу товара
+const COOK_RULES = [
+  [/гн[её]зд/i, "gnezda"],
+  [/котлет|мишк/i, "kotlety"],
+  [/блин/i, "bliny"],
+  [/фрикадел/i, "frikadelki"],
+  [/запеканк/i, "zapekanka"],
+];
+function withCook(p){
+  const text = `${p.name} ${p.category}`;
+  const rule = COOK_RULES.find(([re]) => re.test(text));
+  const ready = (p.ready || []).filter(Boolean), frozen = (p.images || []).filter(f => !/^cook_/.test(f));
+  return { ...p, ready, frozen, cook: rule ? rule[1] : "", kbju: p.kbju || null, composition: p.composition || "" };
+}
+// Слайды карусели: 1) готовое блюдо 2) как выглядит замороженным 3) описание, состав, КБЖУ 4) как готовить
+// Ровно 4 слайда: готовое блюдо · в заморозке · описание/состав/КБЖУ · как приготовить.
+// Из таблицы берём только первое фото каждого вида. Если «готовое» фото уже есть у товара выше
+// по каталогу (одно фото на два товара) — у этого товара первым идёт «в заморозке», чтобы карточки не повторялись.
+function readyIsDup(p){
+  const r = p.ready[0]; if (!r) return false;
+  return products.some(q => q !== p && q.ready[0] === r && products.indexOf(q) < products.indexOf(p));
+}
+function slidesOf(p){
+  const ready = p.ready[0] ? [{ type: "img", src: imgUrl(p.ready[0]), cap: "cap_ready" }] : [];
+  const frozen = p.frozen[0] ? [{ type: "img", src: imgUrl(p.frozen[0]), cap: "cap_frozen" }] : [];
+  return [
+    ...(readyIsDup(p) ? [...frozen, ...ready] : [...ready, ...frozen]),
+    { type: "info", cap: "cap_info" },
+    ...(p.cook && COOK[p.cook] ? [{ type: "cook", cap: "cap_cook" }] : []),
+  ];
+}
+const coverOf = p => (readyIsDup(p) ? (p.frozen[0] || p.ready[0]) : (p.ready[0] || p.frozen[0])) || "";
+let products = FALLBACK_PRODUCTS.map(withCook);
+const esc = v => String(v == null ? "" : v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const imgUrl = f => /^(https?:)?\/\//.test(f) || f.startsWith("images/") || f.startsWith("data:") ? f : "images/" + f;
+
+const $ = id => document.getElementById(id);
+const byId = id => products.find(p => p.id === +id);
+const fmt = n => n.toLocaleString("ru-RU");
+const plural = (n, a, b, c) => { const m = n % 10, h = n % 100; return m === 1 && h !== 11 ? a : m >= 2 && m <= 4 && (h < 12 || h > 14) ? b : c; };
+
+let currentCategory = FALLBACK_PRODUCTS[0].category;
+const cart = {};
+const state = { type: "Доставка", zone: ZONES[0].name };
+
+/* ---- категории и карточки ---- */
+function renderCats(){
+  const cats = [...new Set(products.map(p => p.category))];
+  $("cats").innerHTML = cats.map(c => {
+    const n = products.filter(p => p.category === c).reduce((s, p) => s + (cart[p.id] || 0), 0);
+    return `<button class="cat ${c === currentCategory ? "active" : ""}" data-cat="${esc(c)}"><span class="em">${catEmoji(c)}</span>${esc(catLabel(c))}${n ? `<span class="badge">${n}</span>` : ""}</button>`;
+  }).join("");
+}
+function ctrlHTML(id){
+  const q = cart[id] || 0;
+  return q ? `<div class="stepper"><button data-dec="${id}" aria-label="Меньше">−</button><b>${q}</b><button data-inc="${id}" aria-label="Больше">+</button></div>`
+           : `<button class="add" data-inc="${id}" aria-label="В корзину">+</button>`;
+}
+function renderGrid(){
+  const list = products.filter(p => p.category === currentCategory);
+  $("secTitle").textContent = catLabel(currentCategory);
+  $("secCount").textContent = t("items", list.length);
+  $("grid").innerHTML = list.map((p, i) => `
+    <article class="card" style="--i:${i}">
+      <button class="card-img" data-gallery="${p.id}" data-em="${catEmoji(p.category)}" aria-label="${esc(tr(p, "name"))}">
+        ${coverOf(p) ? `<img src="${esc(imgUrl(coverOf(p)))}" alt="" loading="lazy" onerror="this.remove()">` : ""}
+        <span class="photo-badge">${coverOf(p) ? "📷" : "ℹ️"} ${slidesOf(p).length}</span>
+      </button>
+      <div class="card-body">
+        <h3>${esc(tr(p, "name"))}</h3>
+        ${p.weight ? `<div class="weight">${esc(trWeight(p.weight))}</div>` : ""}
+        <p>${esc(tr(p, "desc"))}</p>
+        <div class="card-foot">
+          <div class="price">${fmt(p.price)}<small>RSD</small></div>
+          <div class="ctrl" data-ctrl="${p.id}">${ctrlHTML(p.id)}</div>
+        </div>
+      </div>
+    </article>`).join("");
+}
+
+$("cats").addEventListener("click", e => {
+  const b = e.target.closest("[data-cat]"); if (!b || b.dataset.cat === currentCategory) return;
+  currentCategory = b.dataset.cat; haptic.soft(); renderCats(); renderGrid();
+});
+
+document.addEventListener("click", e => {
+  const inc = e.target.closest("[data-inc]"), dec = e.target.closest("[data-dec]"), gal = e.target.closest("[data-gallery]");
+  if (inc){ changeQty(inc.dataset.inc, +1, inc); }
+  else if (dec){ changeQty(dec.dataset.dec, -1); }
+  else if (gal){ openGallery(+gal.dataset.gallery); }
+});
+
+function changeQty(id, d, fromEl){
+  const before = cart[id] || 0, q = Math.max(0, before + d);
+  if (q) cart[id] = q; else delete cart[id];
+  if (d > 0) Stats.add(id);
+  haptic.tap();
+  document.querySelectorAll(`[data-ctrl="${id}"]`).forEach(el => el.innerHTML = ctrlHTML(id));
+  renderCats(); updateCartBar(d > 0);
+  if (d > 0 && fromEl && !reduceMotion) flyToCart(fromEl);
+  if ($("checkout").classList.contains("open")){ if (!totalCount()) closeTop(); else renderCheckout(); }
+}
+
+/* ---- корзина ---- */
+const totalCount = () => Object.values(cart).reduce((a, b) => a + b, 0);
+const goodsSum = () => Object.entries(cart).reduce((s, [id, q]) => s + byId(id).price * q, 0);
+const curZone = () => ZONES.find(z => z.name === state.zone) || ZONES[0];
+const zoneFee = (z, goods) => (z.free_from && goods >= z.free_from) ? 0 : (z.fee || 0);
+const deliveryFee = () => state.type === "Доставка" ? zoneFee(curZone(), goodsSum()) : 0;
+// сколько не хватает до бесплатной доставки (0 — уже бесплатно, null — в этой зоне платно всегда)
+const toFree = () => { const z = curZone(); return z.free_from ? Math.max(0, z.free_from - goodsSum()) : null; };
+
+function updateCartBar(bump){
+  const bar = $("cartBar"), n = totalCount();
+  bar.hidden = !n; if (!n) return;
+  $("cartCount").textContent = n;
+  $("cartSum").textContent = `${fmt(goodsSum())} RSD`;
+  const left = toFree(), sub = bar.querySelector("[data-i18n=order_sub]");
+  if (sub) sub.textContent = left === null ? t("order_sub") : left > 0 ? t("bar_left", fmt(left)) : t("bar_free");
+  if (bump){ bar.classList.remove("bump"); void bar.offsetWidth; bar.classList.add("bump"); }
+}
+function flyToCart(el){
+  const a = el.getBoundingClientRect(), b = $("cartBar").querySelector(".cart-ico").getBoundingClientRect();
+  const x0 = a.left + a.width/2, y0 = a.top + a.height/2, x1 = b.left + b.width/2, y1 = b.top + b.height/2;
+  const dot = document.createElement("div"); dot.className = "fly"; document.body.appendChild(dot);
+  const peak = Math.min(y0, y1) - 80;
+  dot.animate([
+    { transform: `translate(${x0}px,${y0}px) scale(.6)` },
+    { transform: `translate(${(x0+x1)/2}px,${peak}px) scale(1.15)`, offset: .45 },
+    { transform: `translate(${x1}px,${y1}px) scale(.4)`, opacity: .6 }
+  ], { duration: 620, easing: "cubic-bezier(.45,0,.55,1)" }).onfinish = () => dot.remove();
+  dot.style.left = dot.style.top = "0";
+}
+
+/* ---- шторки ---- */
+const stack = [];
+function openLayer(id){
+  const el = $(id); el.classList.add("open"); stack.push(id); document.body.classList.add("locked");
+  try { tg.BackButton.show(); } catch(e){}
+}
+function closeTop(){
+  const id = stack.pop(); if (!id) return; $(id).classList.remove("open");
+  if (!stack.length){ document.body.classList.remove("locked"); try { tg.BackButton.hide(); } catch(e){} }
+}
+try { tg.BackButton.onClick(closeTop); } catch(e){}
+document.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", closeTop));
+$("checkout").addEventListener("click", e => { if (e.target.id === "checkout") closeTop(); });
+
+/* ---- галерея ---- */
+let gSlides = [], gIdx = 0, gProd = null;
+function openGallery(id){
+  const p = byId(id); if (!p) return;
+  gProd = p; gSlides = slidesOf(p); gIdx = 0;
+  Stats.view(id);
+  $("gTitle").innerHTML = `${esc(tr(p, "name"))}<small>${fmt(p.price)} RSD</small>`;
+  showSlide(0); openLayer("gallery");
+}
+function infoHTML(p){
+  const k = p.kbju;
+  const hasK = k && [k.kcal, k.p, k.f, k.c].some(v => v !== "" && v != null);
+  const comp = tr(p, "composition");
+  return `<h4>${esc(tr(p, "name"))}</h4>
+    ${p.weight ? `<div class="weight">${esc(trWeight(p.weight))}</div>` : ""}
+    ${tr(p, "desc") ? `<p>${esc(tr(p, "desc"))}</p>` : ""}
+    <div class="lbl">${esc(t("composition"))}</div>
+    ${comp ? `<p>${esc(comp)}</p>` : `<p class="soon">${esc(t("soon"))}</p>`}
+    <div class="lbl">${esc(t("kbju"))}</div>
+    ${hasK ? `<div class="kbju">
+      <div><b>≈${esc(k.kcal)}</b><span>${esc(t("kcal"))}</span></div><div><b>≈${esc(k.p)}</b><span>${esc(t("prot"))}</span></div>
+      <div><b>≈${esc(k.f)}</b><span>${esc(t("fat"))}</span></div><div><b>≈${esc(k.c)}</b><span>${esc(t("carb"))}</span></div></div>` : `<p class="soon">${esc(t("soon"))}</p>`}`;
+}
+function showSlide(dir){
+  const s = gSlides[gIdx], img = $("gImg"), info = $("gInfo");
+  const apply = () => {
+    if (s.type === "info" || s.type === "cook"){ img.hidden = true; info.hidden = false;
+      info.innerHTML = s.type === "info" ? infoHTML(gProd) : cookHTML(gProd.cook); info.scrollTop = 0; }
+    else { info.hidden = true; img.hidden = false; img.src = s.src; }
+    $("gCap").textContent = s.cap ? t(s.cap) : "";
+  };
+  const el = () => s.type === "img" ? img : info;
+  if (dir){
+    [img, info].forEach(x => { x.style.opacity = 0; x.style.transform = `translateX(${-dir*30}px)`; });
+    setTimeout(() => { apply(); el().style.transform = `translateX(${dir*30}px)`;
+      requestAnimationFrame(() => { el().style.opacity = 1; el().style.transform = "none"; }); }, 120);
+  } else { apply(); el().style.opacity = 1; el().style.transform = "none"; }
+  $("gDots").innerHTML = gSlides.map((_, i) => `<i class="${i === gIdx ? "on" : ""}"></i>`).join("");
+}
+const go = d => { gIdx = (gIdx + d + gSlides.length) % gSlides.length; showSlide(d); haptic.soft(); };
+$("gPrev").onclick = () => go(-1); $("gNext").onclick = () => go(1);
+(() => { let x0 = null; const st = $("gStage");
+  st.addEventListener("pointerdown", e => { x0 = e.clientX; });
+  st.addEventListener("pointerup", e => { if (x0 === null) return; const dx = e.clientX - x0; x0 = null;
+    if (Math.abs(dx) > 45) go(dx < 0 ? 1 : -1); else if (e.target === st) closeTop(); });
+})();
+
+/* ---- оформление ---- */
+function freeHint(){
+  if (state.type !== "Доставка") return "";
+  const left = toFree(); if (left === null) return "";
+  const z = curZone(), pct = Math.min(100, Math.round(goodsSum() / z.free_from * 100));
+  return left > 0
+    ? `<div class="free-hint"><span>🚚 ${esc(t("free_left", fmt(left)))}</span><i><b style="width:${pct}%"></b></i></div>`
+    : `<div class="free-hint ok"><span>🎉 ${esc(t("free_ok", fmt(z.free_from)))}</span></div>`;
+}
+function renderCheckout(){
+  renderZoneButtons();
+  $("lines").innerHTML = Object.entries(cart).map(([id, q]) => { const p = byId(id);
+    return `<div class="line"><img src="${coverOf(p) ? esc(imgUrl(coverOf(p))) : ""}" alt="" onerror="this.style.visibility='hidden'"><div class="nm">${esc(tr(p, "name"))}<small>${esc(catLabel(p.category))} · ${fmt(p.price)} RSD</small></div>
+      <div class="ctrl" data-ctrl="${id}">${ctrlHTML(id)}</div></div>`; }).join("");
+  const g = goodsSum(), f = deliveryFee();
+  $("totals").innerHTML = `<div><span>${esc(t("goods"))}</span><span>${fmt(g)} RSD</span></div>
+    ${state.type === "Доставка" ? `<div><span>${esc(t("delivery_line"))} (${esc(trZone(state.zone))})</span><span>${f ? fmt(f) + " RSD" : esc(t("free"))}</span></div>` : ""}
+    <div class="grand"><span>${esc(t("total"))}</span><b>${fmt(g + f)} RSD</b></div>${freeHint()}`;
+  $("confirmBtn").textContent = SHOP_CLOSED ? t("closed_btn") : browserBlocked() ? t("tg_only") : `${t("confirm")} · ${fmt(g + f)} RSD`;
+  $("confirmBtn").classList.toggle("off", SHOP_CLOSED);
+  $("zoneField").style.display = $("f-address").style.display = state.type === "Доставка" ? "" : "none";
+  $("pickupField").style.display = state.type === "Самовывоз" ? "" : "none";
+}
+$("cartBar").addEventListener("click", () => { haptic.tap(); refreshDayChips(); renderCheckout(); openLayer("checkout"); Stats.checkout(); });
+function bindSeg(id, key){
+  $(id).addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
+    state[key] = b.dataset.val; [...$(id).children].forEach(x => x.classList.toggle("on", x === b)); haptic.soft(); renderCheckout(); });
+}
+bindSeg("segType", "type"); bindSeg("segZone", "zone");
+$("mapBtn").addEventListener("click", () => { haptic.tap(); if (inTelegram) tg.openLink(PICKUP.map); else window.open(PICKUP.map, "_blank"); });
+function renderZoneButtons(){
+  $("segZone").innerHTML = ZONES.map(z => `<button data-val="${esc(z.name)}" class="${z.name === state.zone ? "on" : ""}">${esc(trZone(z.name))}<small>${zoneFee(z, goodsSum()) ? fmt(z.fee) + " RSD" : esc(t("free"))}${z.free_from && goodsSum() < z.free_from ? " · " + esc(t("free_from", fmt(z.free_from))) : ""}</small></button>`).join("");
+}
+function renderZonesAndPickup(){
+  if (!ZONES.find(z => z.name === state.zone)) state.zone = ZONES[0].name;
+  renderZoneButtons();
+  $("pickupTitle").textContent = "📍 " + (LANG === "ru" ? PICKUP.title : t("pickup_title"));
+  $("pickupAddr").textContent = PICKUP.address;
+  $("pickupNote").textContent = LANG === "ru" ? (PICKUP.note || "") : t("pickup_note");
+  const q = PICKUP.lat ? `${PICKUP.lat},${PICKUP.lng}` : encodeURIComponent(PICKUP.address);
+  const src = `https://www.google.com/maps?q=${q}&z=17&output=embed`;
+  if ($("pickupMap").getAttribute("src") !== src) $("pickupMap").setAttribute("src", src);
+}
+// дни доставки (лист НАСТРОЙКИ в витринной таблице): days — номера дней недели (0 вс … 6 сб), пусто — каждый день;
+// cutoff — до какого часа принимаем заказ на сегодня
+let DELIVERY = { days: [], cutoff: CFG.TODAY_UNTIL_HOUR || 12 };
+let TODAY_UNTIL = DELIVERY.cutoff;
+const todayAllowed = () => new Date().getHours() < TODAY_UNTIL;
+const isDelivDay = d => !DELIVERY.days.length || DELIVERY.days.includes(d.getDay());
+const dd = n => String(n).padStart(2, "0");
+// ближайшие 3 дня, в которые возим (сегодня — только до cutoff)
+function nextDays(){
+  const out = [];
+  for (let off = 0; off < 21 && out.length < 3; off++){
+    const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + off);
+    if (!isDelivDay(d) || (off === 0 && !todayAllowed())) continue;
+    out.push({ off, d });
+  }
+  return out;
+}
+function dayLabel(off, d){
+  if (off === 0) return t("today");
+  if (off === 1) return t("tomorrow");
+  if (off === 2 && !DELIVERY.days.length) return t("after");
+  const w = t("wd")[d.getDay()];
+  return `${w[0].toUpperCase() + w.slice(1)} ${d.getDate()}. ${d.getMonth() + 1}`;
+}
+let pickedDay = null, pickedISO = "";   // в поле — коротко «Вт 1. 12», в заявку уходит полная дата
+function renderDayChips(){
+  const days = nextDays();
+  $("dayChips").innerHTML = days.map(({ off, d }) => `<button type="button" data-day="${off}" class="${off === pickedDay ? "on" : ""}">${esc(dayLabel(off, d))}</button>`).join("");
+  if (pickedDay !== null && !days.some(x => x.off === pickedDay)){ pickedDay = null; pickedISO = ""; $("deliv-date").value = ""; }
+  const fixed = DELIVERY.days.length > 0;
+  $("deliv-date").readOnly = fixed;
+  $("deliv-date").placeholder = fixed ? t("date_pick") : t("date_ph");
+  const list = [1,2,3,4,5,6,0].filter(i => DELIVERY.days.includes(i)).map(i => t("wd")[i]).join(", ");
+  $("dayNote").hidden = !fixed; $("dayNote").textContent = fixed ? "🚚 " + t("deliv_days", list) + ". " + t("day_note") : "";
+  renderDelivBanner();
+}
+function renderDelivBanner(){
+  const b = $("delivBanner"); if (!b) return;
+  if (!DELIVERY.days.length || SHOP_CLOSED){ b.hidden = true; return; }
+  const first = nextDays()[0];
+  const list = [1,2,3,4,5,6,0].filter(i => DELIVERY.days.includes(i)).map(i => t("wd")[i]).join(", ");
+  b.textContent = "🚚 " + t("deliv_days", list) + (first ? " · " + t("deliv_next", dayLabel(first.off, first.d) + (first.off > 1 ? "" : `, ${first.d.getDate()}. ${first.d.getMonth() + 1}`)) : "");
+  b.hidden = false;
+}
+function refreshDayChips(){ renderDayChips(); }
+$("dayChips").addEventListener("click", e => {
+  const b = e.target.closest("[data-day]"); if (!b) return;
+  const off = +b.dataset.day, d = new Date(); d.setDate(d.getDate() + off);
+  pickedDay = off;
+  pickedISO = `${dd(d.getDate())}.${dd(d.getMonth()+1)}.${d.getFullYear()}`;
+  $("deliv-date").value = b.textContent;
+  document.querySelectorAll("#dayChips [data-day]").forEach(x => x.classList.toggle("on", x === b));
+  haptic.soft(); $("f-date").classList.remove("bad");
+  updateSlots();
+});
+$("deliv-date").addEventListener("input", () => { pickedDay = null; pickedISO = ""; document.querySelectorAll("#dayChips [data-day]").forEach(x => x.classList.remove("on")); updateSlots(); });
+
+// подсказки времени; на «сегодня» прошедшие слоты недоступны
+function updateSlots(){
+  const h = new Date().getHours();
+  document.querySelectorAll("[data-slot]").forEach(b => {
+    const start = parseInt(b.dataset.slot, 10);
+    b.disabled = pickedDay === 0 && h >= start;
+    if (b.disabled && b.classList.contains("on")){ b.classList.remove("on"); $("deliv-time").value = ""; }
+  });
+}
+document.querySelectorAll("[data-slot]").forEach(b => b.addEventListener("click", () => {
+  if (b.disabled) return;
+  $("deliv-time").value = b.dataset.slot;
+  document.querySelectorAll("[data-slot]").forEach(x => x.classList.toggle("on", x === b));
+  haptic.soft();
+}));
+$("deliv-time").addEventListener("input", () => document.querySelectorAll("[data-slot]").forEach(x => x.classList.toggle("on", x.dataset.slot === $("deliv-time").value)));
+document.querySelectorAll(".field input").forEach(i => i.addEventListener("input", () => i.closest(".field").classList.remove("bad")));
+
+// ник и имя подставляем из Telegram, если есть
+const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+const normNick = v => { v = v.trim().replace(/^@+/, ""); return v ? "@" + v : ""; };
+if (tgUser){
+  if (tgUser.username) $("client-nick").value = "@" + tgUser.username;
+  if (tgUser.first_name) $("client-name").value = [tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ");
+}
+$("client-nick").addEventListener("blur", e => { e.target.value = normNick(e.target.value); });
+
+function toast(msg){ const t = $("toast"); t.textContent = msg; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 2600); }
+
+const ERR_TEXT = new Proxy({}, { get: (_, k) => I18N.ru["err_" + k] ? t("err_" + k) : undefined });
+let sending = false;
+function clearCart(){
+  Object.keys(cart).forEach(k => delete cart[k]);
+  document.querySelectorAll("[data-ctrl]").forEach(el => el.innerHTML = ctrlHTML(el.dataset.ctrl));
+  renderCats(); updateCartBar(false);
+}
+
+// В обычном браузере (не в Telegram) заказ не принимаем — только показываем, куда идти
+function browserBlocked(){ return !inTelegram && API_URL && CFG.BROWSER_ORDERS === false; }
+
+/* ---- проверка телефона / адреса / имени ---- */
+// Возвращает нормализованный номер или "" если номер невалидный.
+// Сербия: 06x… / 381… / +381… → +381 6x xxx xxxx. Иностранные: +код и 8–15 цифр.
+function normPhone(raw){
+  let s = String(raw || "").trim().replace(/[\s\-().\/]/g, "");
+  if (s.startsWith("00")) s = "+" + s.slice(2);
+  if (!/^\+?\d+$/.test(s)) return "";
+  let d = s.replace(/\D/g, "");
+  if (!s.startsWith("+")){
+    if (d.startsWith("381")) {}
+    else if (d.startsWith("0")) d = "381" + d.slice(1);
+    else if (/^6\d{7,8}$/.test(d)) d = "381" + d;
+    else return "";
+  }
+  if (d.startsWith("381")){
+    const n = d.slice(3).replace(/^0/, "");   // «+381 062…» — частая ошибка, лишний 0 убираем
+    if (!/^[1-9]\d{7,8}$/.test(n)) return "";
+    return n.startsWith("6") ? `+381 ${n.slice(0,2)} ${n.slice(2,5)} ${n.slice(5)}` : "+381 " + n;
+  }
+  if (d.length < 8 || d.length > 15 || /^0/.test(d)) return "";
+  return "+" + d;
+}
+function addressOk(a){
+  a = String(a || "").trim();
+  if (a.length < 6) return false;
+  if (!/[a-zа-яёčćžšđ]{3,}/i.test(a)) return false;   // есть слово (улица)
+  if (!/\d/.test(a)) return false;                     // есть номер дома
+  if (/(.)\1{4,}/.test(a)) return false;              // «ааааа», «11111»
+  return true;
+}
+function nameOk(n){ return /[a-zа-яёčćžšđ]{2,}/i.test(String(n || "")); }
+
+/* ---- постоянный клиент: данные прошлого заказа ---- */
+// Telegram CloudStorage — привязан к аккаунту клиента и нашему боту, работает с любого телефона.
+// Запасной вариант — localStorage этого устройства.
+const PROFILE_KEY = "ff_profile";
+const cloud = () => (inTelegram && tg.CloudStorage && tg.isVersionAtLeast && tg.isVersionAtLeast("6.9")) ? tg.CloudStorage : null;
+function loadProfile(){
+  return new Promise(res => {
+    const local = () => { try { res(JSON.parse(localStorage.getItem(PROFILE_KEY) || "null")); } catch(e){ res(null); } };
+    const c = cloud(); if (!c) return local();
+    try { c.getItem(PROFILE_KEY, (err, v) => { if (err || !v) return local(); try { res(JSON.parse(v)); } catch(e){ local(); } }); }
+    catch(e){ local(); }
+  });
+}
+function saveProfile(p){
+  const s = JSON.stringify(p);
+  try { localStorage.setItem(PROFILE_KEY, s); } catch(e){}
+  const c = cloud(); if (c) { try { c.setItem(PROFILE_KEY, s, () => {}); } catch(e){} }
+}
+let profileApplied = false;
+async function applyProfile(){
+  if (profileApplied) return; profileApplied = true;
+  const p = await loadProfile(); if (!p) return;
+  let filled = false;
+  const put = (id, v) => { if (v && !$(id).value.trim()) { $(id).value = v; filled = true; } };
+  put("client-name", p.name); put("client-phone", p.phone); put("client-address", p.address);
+  if (p.zone && ZONES.find(z => z.name === p.zone)) { state.zone = p.zone; renderZonesAndPickup(); renderCheckout(); }
+  if (filled) { $("welcome").textContent = t("welcome"); $("welcome").hidden = false; }   // текст дальше обновляет applyStatic по data-i18n
+}
+$("cartBar").addEventListener("click", () => { applyProfile(); });
+
+$("confirmBtn").addEventListener("click", async () => {
+  if (sending) return;
+  if (SHOP_CLOSED){ haptic.err(); toast("⛔ " + closedText()); return; }
+  if (browserBlocked()){
+    if (CFG.BOT_URL) window.open(botLink(), "_blank");
+    else toast(t("open_bot"));
+    return;
+  }
+  const need = ["f-name", "f-phone"]; if (state.type === "Доставка") need.push("f-address");
+  const bad = need.filter(f => !$(f).querySelector("input").value.trim());
+  need.forEach(f => $(f).classList.toggle("bad", bad.includes(f)));
+  if (bad.length){ haptic.err(); $(bad[0]).querySelector("input").focus(); return; }
+  const fail = (f, key) => { $(f).classList.add("bad"); haptic.err(); toast("😕 " + t(key)); $(f).querySelector("input").focus(); };
+  if (!nameOk($("client-name").value)) return fail("f-name", "err_name");
+  const phoneN = normPhone($("client-phone").value);
+  if (!phoneN) return fail("f-phone", "err_phone");
+  $("client-phone").value = phoneN;
+  if (state.type === "Доставка" && !addressOk($("client-address").value)) return fail("f-address", "err_address");
+  if (DELIVERY.days.length && pickedDay === null){
+    $("f-date").classList.add("bad"); haptic.err(); toast("📅 " + t("err_day")); return;
+  }
+  if (!todayAllowed()){
+    const dv = $("deliv-date").value.toLowerCase(), t = new Date();
+    const todayStr = `${String(t.getDate()).padStart(2,"0")}.${String(t.getMonth()+1).padStart(2,"0")}`;
+    const sayToday = /(^|[^а-яa-z])(сегодня|danas|today)/i.test(dv);
+    if (!dv || pickedDay === 0 || sayToday || dv.includes(todayStr)){
+      $("f-date").classList.add("bad"); haptic.err();
+      toast(t("today_cutoff", TODAY_UNTIL)); return;
+    }
+  }
+
+  const orderData = {
+    delivery_type: state.type,
+    delivery_zone: state.type === "Доставка" ? state.zone : "",
+    date: (pickedISO ? `${$("deliv-date").value.trim()}, ${pickedISO}` : $("deliv-date").value.trim()) || (todayAllowed() ? "Сегодня" : "Завтра"),
+    time: $("deliv-time").value.trim(),
+    name: $("client-name").value.trim(),
+    tg_username: normNick($("client-nick").value),
+    tg_user_id: tgUser ? tgUser.id : null,
+    phone: phoneN,
+    comment: $("client-comment").value.trim().slice(0, 300),
+    address: state.type === "Доставка" ? $("client-address").value.trim() : `${PICKUP.title}, ${PICKUP.address}`,
+    items: Object.entries(cart).map(([id, q]) => { const p = byId(id); return { id: +id, name: p.name, category: p.category, qty: q, price: p.price }; }),
+    goods_total: goodsSum(), delivery_fee: deliveryFee(), total: goodsSum() + deliveryFee(),
+    lang: LANG
+  };
+
+  // Без API — старый путь (tg.sendData, работает только с кнопки клавиатуры бота)
+  if (!API_URL){
+    haptic.ok();
+    if (inTelegram){ tg.sendData(JSON.stringify(orderData)); tg.close(); }
+    else { console.log("ORDER", orderData); closeTop(); toast(t("demo_ok")); clearCart(); }
+    return;
+  }
+
+  // попросить у клиента разрешение, чтобы бот мог написать ему «заказ принят» (если витрину открыли по прямой ссылке)
+  if (inTelegram && tgUser && !tgUser.allows_write_to_pm && tg.requestWriteAccess){
+    await new Promise(res => { try { tg.requestWriteAccess(() => res()); } catch(e){ res(); } });
+  }
+  const btn = $("confirmBtn"), label = btn.textContent;
+  sending = true; btn.disabled = true; btn.textContent = t("sending");
+  try {
+    // text/plain — чтобы браузер не делал preflight-запрос (Apps Script его не поддерживает)
+    const res = await fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ initData: tg ? tg.initData : "", order: orderData }) });
+    const r = await res.json();
+    if (!r.ok && r.error === "closed"){ SHOP_CLOSED = true; CLOSED_MSG = r.msg || ""; renderClosed(); renderCheckout(); }
+    if (!r.ok) throw Object.assign(new Error(r.error || "error"), { code: r.error });
+    haptic.ok(); closeTop(); clearCart();
+    saveProfile({ name: orderData.name, phone: orderData.phone, address: orderData.address, zone: orderData.delivery_zone });
+    $("client-comment").value = "";
+    toast(t("order_ok", r.order_id));
+    Stats.sent(r.order_id);
+    if (inTelegram) setTimeout(() => { try { tg.close(); } catch(e){} }, 3500);
+  } catch (e){
+    haptic.err();
+    toast(e.code === "closed" ? "⛔ " + closedText() : "😕 " + (ERR_TEXT[e.code] || t("err_generic")));
+    console.warn("order error", e);
+  } finally {
+    sending = false; btn.disabled = false; btn.textContent = label;
+  }
+});
+
+/* ---- перенос корзины: браузер → Telegram (через startapp) ---- */
+// формат: ru_12x2_15x1  (язык, затем id×кол-во). Telegram пропускает только A-Z a-z 0-9 _ - и до 64 символов
+function cartToParam(){
+  const s = [LANG, ...Object.entries(cart).filter(([, q]) => q > 0).map(([id, q]) => id + "x" + q)].join("_");
+  return s.length <= 64 ? s : null;
+}
+function botLink(){
+  const u = CFG.BOT_URL; if (!u) return "";
+  const p = cartToParam(); if (!p) return u;
+  return u + (u.includes("?") ? "&" : "?") + "startapp=" + p;
+}
+let startCart = null;
+(function readStartParam(){
+  let sp = "";
+  try { sp = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || new URLSearchParams(location.search).get("tgWebAppStartParam") || ""; } catch(e){}
+  if (!/^[a-z]{2}(_\d+x\d+)+$/.test(sp)) return;
+  const [lang, ...rest] = sp.split("_");
+  startCart = { lang, items: rest.map(x => x.split("x").map(Number)).filter(([id, q]) => id > 0 && q > 0 && q < 100) };
+})();
+function applyStartCart(){
+  if (!startCart) return;
+  const sc = startCart; startCart = null;
+  let n = 0;
+  sc.items.forEach(([id, q]) => { if (byId(id)) { cart[id] = q; n++; } });
+  if (!n) return;
+  document.querySelectorAll("[data-ctrl]").forEach(el => el.innerHTML = ctrlHTML(el.dataset.ctrl));
+  renderCats(); updateCartBar(true);
+  toast(t("cart_moved"));
+}
+
+/* ---- каталог из таблицы ---- */
+/* ---- скидка на первый заказ: только обещание, считает и подтверждает админ ---- */
+let FIRST_DISC = 0;
+function renderPromo(){
+  const show = FIRST_DISC > 0 && !SHOP_CLOSED;
+  const c = $("promoCheckout");   // плашку наверху витрины убрали (10.12) — остаётся только в оформлении
+  if (c){ c.hidden = !show; c.textContent = show ? "🎁 " + t("promo_checkout", FIRST_DISC) : ""; }
+}
+/* ---- рубильник: приём заказов закрыт (лист НАСТРОЙКИ в витринной таблице) ---- */
+let SHOP_CLOSED = false, CLOSED_MSG = "";
+function closedText(){ return CLOSED_MSG || t("err_closed"); }
+function renderClosed(){
+  const b = $("closedBanner"); if (!b) return;
+  b.hidden = !SHOP_CLOSED; b.textContent = SHOP_CLOSED ? "⛔ " + closedText() : "";
+  if (typeof renderDelivBanner === "function") renderDelivBanner();
+  if (typeof renderPromo === "function") renderPromo();
+}
+function applyCatalog(data){
+  if (!data || !Array.isArray(data.products) || !data.products.length) return false;
+  const byName = {}; Object.entries(cart).forEach(([id, q]) => { const p = byId(id); if (p) byName[p.name] = q; });
+  LIVE_IDS = true;
+  products = data.products.map(p => withCook({ ...p, images: Array.isArray(p.images) ? p.images : [], ready: Array.isArray(p.ready) ? p.ready : [], desc: p.desc || "", weight: p.weight || "" }));
+  if (Array.isArray(data.zones) && data.zones.length) ZONES = data.zones;
+  if (data.pickup) PICKUP = Object.assign({}, PICKUP, data.pickup);
+  SHOP_CLOSED = !!data.closed; CLOSED_MSG = data.closed_msg || ""; renderClosed();
+  FIRST_DISC = Number(data.first_discount) || 0; renderPromo();
+  if (data.delivery){ DELIVERY = { days: Array.isArray(data.delivery.days) ? data.delivery.days : [], cutoff: Number(data.delivery.cutoff) || 12 }; TODAY_UNTIL = DELIVERY.cutoff; }
+  renderDayChips();
+  // корзина переживает обновление каталога (сопоставляем по названию)
+  Object.keys(cart).forEach(k => delete cart[k]);
+  products.forEach(p => { if (byName[p.name]) cart[p.id] = byName[p.name]; });
+  const cats = [...new Set(products.map(p => p.category))];
+  if (!cats.includes(currentCategory)) currentCategory = cats[0];
+  renderCats(); renderGrid(); updateCartBar(false); renderZonesAndPickup();
+  if ($("checkout").classList.contains("open")) renderCheckout();
+  return true;
+}
+const CACHE_KEY = "ff_catalog_v1";
+async function loadCatalog(){
+  if (!API_URL) return;
+  try { const c = JSON.parse(localStorage.getItem(CACHE_KEY) || "null"); if (c) applyCatalog(c); } catch(e){}
+  try {
+    const res = await fetch(API_URL + (API_URL.includes("?") ? "&" : "?") + "t=" + Date.now());
+    const data = await res.json();
+    if (applyCatalog(data)) { try { localStorage.setItem(CACHE_KEY, JSON.stringify(data)); } catch(e){} }
+  } catch (e){ console.warn("catalog: используем запасной список", e); }
+}
+
+/* ---- язык ---- */
+function applyStatic(){
+  document.documentElement.lang = LANG === "sr" ? "sr-Latn" : LANG;
+  document.title = LANG === "ru" ? "FeastFrost — Нови-Сад" : "FeastFrost — Novi Sad";
+  document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll("[data-i18n-ph]").forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
+  document.querySelectorAll("[data-i18n-html]").forEach(el => { el.innerHTML = t(el.dataset.i18nHtml); });
+  document.querySelectorAll("[data-lang]").forEach(b => b.classList.toggle("on", b.dataset.lang === LANG));
+}
+function setLang(l){
+  setTimeout(renderClosed, 0); setTimeout(renderPromo, 0);
+  if (!LANGS.includes(l) || l === LANG) return;
+  LANG = l; try { localStorage.setItem("ff_lang", l); } catch(e){}
+  haptic.soft();
+  // подпись выбранной даты — на новом языке
+  renderDayChips();
+  if (pickedDay !== null){ const b = document.querySelector(`#dayChips [data-day="${pickedDay}"]`); if (b){ applyStatic(); b.click(); } }
+  applyStatic(); renderCats(); renderGrid(); updateCartBar(false); renderZonesAndPickup();
+  if ($("checkout").classList.contains("open")) renderCheckout();
+  if ($("gallery").classList.contains("open") && gProd){ $("gTitle").innerHTML = `${esc(tr(gProd, "name"))}<small>${fmt(gProd.price)} RSD</small>`; showSlide(0); }
+}
+$("langs").addEventListener("click", e => { const b = e.target.closest("[data-lang]"); if (b) setLang(b.dataset.lang); });
+
+/* ---- старт ---- */
+if (startCart && LANGS.includes(startCart.lang) && startCart.lang !== LANG){ LANG = startCart.lang; try { localStorage.setItem("ff_lang", LANG); } catch(e){} }
+applyStatic();
+renderCats(); renderGrid(); updateCartBar(false); renderZonesAndPickup();
+loadCatalog().finally(applyStartCart);
+Stats.open();
+Logo.start();
+Floaters.start();
+</script>
+</body>
+</html>
