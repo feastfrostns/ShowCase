@@ -1008,6 +1008,44 @@ const FALLBACK_PRODUCTS = [
 ];
 const CFG = window.FF_CONFIG || {};
 const API_URL = CFG.API_URL || "";   // только из config.js: подмена через ?api= в ссылке закрыта
+
+/* ---- статистика посещений → лист ПОСЕЩЕНИЯ витринной таблицы ---- */
+// Только внутри Telegram и с подписью. Шлём «снимок» визита: при открытии, при открытии оформления,
+// после заявки и при сворачивании (sendBeacon). Одинаковый снимок второй раз не шлём.
+// Кто, откуда и по какой ссылке — сервер берёт из подписи Telegram, витрина это не присылает.
+// Ответ не ждём, ошибки глушим — на работу витрины статистика не влияет.
+let LIVE_IDS = false;   // id товаров = строки КАТАЛОГА только после загрузки каталога из таблицы
+const Stats = (() => {
+  const on = !!(API_URL && inTelegram && tg && tg.initData);
+  let sid = "";
+  try { sid = Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(16).padStart(2, "0")).join(""); }
+  catch(e){ sid = (Date.now().toString(16) + Math.random().toString(16).slice(2)).slice(0, 16); }
+  const st = { stage: 1, views: [], adds: [], order: "" };
+  let lastSent = "";
+  function send(beacon){
+    if (!on) return;
+    const body = JSON.stringify({ kind: "stat", initData: tg.initData, stat: { sid, stage: st.stage,
+      views: st.views.slice(0, 40), adds: st.adds.slice(0, 40), order: st.order, lang: LANG, platform: String(tg.platform || "") } });
+    if (body === lastSent) return;
+    lastSent = body;
+    try {
+      if (beacon && navigator.sendBeacon && navigator.sendBeacon(API_URL, new Blob([body], { type: "text/plain;charset=utf-8" }))) return;
+      fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body, keepalive: true }).catch(() => {});
+    } catch(e){}
+  }
+  const up = n => { if (n > st.stage) st.stage = n; };
+  const add = (list, id) => { id = +id; if (LIVE_IDS && id > 0 && !list.includes(id)) list.push(id); };
+  return {
+    open(){ send(false); },
+    view(id){ add(st.views, id); up(2); },
+    add(id){ add(st.adds, id); up(3); },
+    checkout(){ up(4); send(false); },
+    sent(orderId){ up(5); st.order = String(orderId || ""); send(false); },
+    flush(){ send(true); },
+  };
+})();
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") Stats.flush(); });
+window.addEventListener("pagehide", () => Stats.flush());
 // эмодзи категорий: если категории нет в списке — берётся 🍽 (или эмодзи в начале названия категории в таблице)
 const CAT_EMOJI = Object.assign({ "Котлеты": "🥩", "Фрикадельки": "🧆", "Блины": "🥞", "Запеканка": "🍰", "Пельмени": "🥟", "Вареники": "🥟", "Супы": "🍲", "Десерты": "🍰", "Наборы": "🎁" }, CFG.CAT_EMOJI || {});
 const catEmoji = c => CAT_EMOJI[c] || ((c.match(/^\p{Extended_Pictographic}/u) || [])[0]) || "🍽";
@@ -1111,6 +1149,7 @@ document.addEventListener("click", e => {
 function changeQty(id, d, fromEl){
   const before = cart[id] || 0, q = Math.max(0, before + d);
   if (q) cart[id] = q; else delete cart[id];
+  if (d > 0) Stats.add(id);
   haptic.tap();
   document.querySelectorAll(`[data-ctrl="${id}"]`).forEach(el => el.innerHTML = ctrlHTML(id));
   renderCats(); updateCartBar(d > 0);
@@ -1168,6 +1207,7 @@ let gSlides = [], gIdx = 0, gProd = null;
 function openGallery(id){
   const p = byId(id); if (!p) return;
   gProd = p; gSlides = slidesOf(p); gIdx = 0;
+  Stats.view(id);
   $("gTitle").innerHTML = `${esc(tr(p, "name"))}<small>${fmt(p.price)} RSD</small>`;
   showSlide(0); openLayer("gallery");
 }
@@ -1232,7 +1272,7 @@ function renderCheckout(){
   $("zoneField").style.display = $("f-address").style.display = state.type === "Доставка" ? "" : "none";
   $("pickupField").style.display = state.type === "Самовывоз" ? "" : "none";
 }
-$("cartBar").addEventListener("click", () => { haptic.tap(); refreshDayChips(); renderCheckout(); openLayer("checkout"); });
+$("cartBar").addEventListener("click", () => { haptic.tap(); refreshDayChips(); renderCheckout(); openLayer("checkout"); Stats.checkout(); });
 function bindSeg(id, key){
   $(id).addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
     state[key] = b.dataset.val; [...$(id).children].forEach(x => x.classList.toggle("on", x === b)); haptic.soft(); renderCheckout(); });
@@ -1483,6 +1523,7 @@ $("confirmBtn").addEventListener("click", async () => {
     saveProfile({ name: orderData.name, phone: orderData.phone, address: orderData.address, zone: orderData.delivery_zone });
     $("client-comment").value = "";
     toast(t("order_ok", r.order_id));
+    Stats.sent(r.order_id);
     if (inTelegram) setTimeout(() => { try { tg.close(); } catch(e){} }, 3500);
   } catch (e){
     haptic.err();
@@ -1543,6 +1584,7 @@ function renderClosed(){
 function applyCatalog(data){
   if (!data || !Array.isArray(data.products) || !data.products.length) return false;
   const byName = {}; Object.entries(cart).forEach(([id, q]) => { const p = byId(id); if (p) byName[p.name] = q; });
+  LIVE_IDS = true;
   products = data.products.map(p => withCook({ ...p, images: Array.isArray(p.images) ? p.images : [], ready: Array.isArray(p.ready) ? p.ready : [], desc: p.desc || "", weight: p.weight || "" }));
   if (Array.isArray(data.zones) && data.zones.length) ZONES = data.zones;
   if (data.pickup) PICKUP = Object.assign({}, PICKUP, data.pickup);
@@ -1598,6 +1640,7 @@ if (startCart && LANGS.includes(startCart.lang) && startCart.lang !== LANG){ LAN
 applyStatic();
 renderCats(); renderGrid(); updateCartBar(false); renderZonesAndPickup();
 loadCatalog().finally(applyStartCart);
+Stats.open();
 Logo.start();
 Floaters.start();
 </script>
