@@ -57,8 +57,11 @@
   .page{position:relative;z-index:1;max-width:560px;margin:0 auto}
 
   /* ---------- шапка ---------- */
-  header{display:flex;flex-direction:column;align-items:center;padding:26px 16px 0}
-  .brand{display:flex;flex-direction:column;align-items:stretch;width:fit-content}
+  header{display:flex;flex-direction:column;align-items:center;padding:12px 16px 0}
+  .brand{display:flex;flex-direction:column;align-items:stretch;width:min(44vw,170px)}
+  #bgLayer{display:none!important}
+  #delivBanner{display:none!important}
+  .deliv-note{margin:6px 0 2px;color:var(--muted);font-size:12.5px;line-height:1.45;white-space:pre-line}
   .logo-box{position:relative;width:100%;aspect-ratio:936/588;cursor:pointer}
   .logo-box canvas{position:absolute;pointer-events:none}
   .logo-fallback{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
@@ -66,7 +69,7 @@
   .langs{position:absolute;top:12px;right:12px;display:flex;padding:3px;border-radius:11px;background:rgba(22,25,31,.8);border:1px solid var(--line)}
   .langs button{padding:5px 8px;border-radius:8px;font-size:11px;font-weight:800;letter-spacing:.04em;color:#8b909a}
   .langs button.on{background:var(--cheese);color:var(--cheese-ink)}
-  .tagline{margin-top:12px;display:flex;align-items:center;gap:10px;
+  .tagline{margin-top:6px;display:flex;align-items:center;gap:10px;
     font-family:var(--display);font-weight:600;font-size:10.5px;letter-spacing:.42em;color:#6d727c;text-transform:uppercase}
   .tagline span{margin-right:-.42em}
   .tagline i{width:22px;height:1px;background:linear-gradient(90deg,transparent,#3a3f48)}
@@ -116,6 +119,9 @@
     background:radial-gradient(circle at 50% 40%,#1d2129,#0f1114 70%)}
   .card-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .5s}
   .card-img:active img{transform:scale(1.04)}
+  .card-dots{position:absolute;right:8px;bottom:10px;display:flex;gap:4px;padding:4px 6px;border-radius:9px;background:rgba(0,0,0,.45)}
+  .card-dots i{width:5px;height:5px;border-radius:3px;background:rgba(255,255,255,.55)}
+  .card-dots i.on{width:12px;background:var(--cheese)}
   .photo-badge{position:absolute;left:8px;bottom:8px;padding:4px 8px;border-radius:9px;
     background:rgba(8,10,12,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
     font-size:11px;font-weight:700;color:#e8e8e8}
@@ -267,6 +273,10 @@
   .ck-tip{margin-top:14px;padding:11px 13px;border-radius:13px;font-size:13.5px;font-weight:700;line-height:1.4;
     background:linear-gradient(135deg,rgba(169,231,255,.08),rgba(255,200,58,.1));border:1px solid var(--line-2)}
   .dots{display:flex;justify-content:center;gap:7px;padding:18px 0 calc(22px + var(--safe-b))}
+  .g-tabs{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:4px 12px 10px}
+  .g-tabs button{padding:7px 11px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#c9ccd2;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+  .g-tabs button.on{background:var(--cheese);border-color:var(--cheese);color:var(--cheese-ink)}
+  .g-pad{height:calc(18px + var(--safe-b))}
   .dots i{width:7px;height:7px;border-radius:4px;background:rgba(255,255,255,.22);transition:width .25s,background .25s}
   .dots i.on{width:22px;background:var(--cheese)}
 
@@ -318,6 +328,7 @@
     <div class="lines" id="lines"></div>
     <div class="totals" id="totals"></div>
     <div class="pay-note" data-i18n="pay">💵 Оплата наличными при получении</div>
+    <div class="deliv-note" id="delivNote"></div>
 
     <div class="field" hidden>
       <label data-i18n="get_way">Способ получения</label>
@@ -394,6 +405,7 @@
     <div class="g-title" id="gTitle"></div>
     <button class="g-close" data-close aria-label="Закрыть">&times;</button>
   </div>
+  <div class="g-tabs" id="gDots"></div>
   <div class="g-stage" id="gStage">
     <button class="g-nav l" id="gPrev" aria-label="Назад">&#10094;</button>
     <img id="gImg" alt="Фото блюда">
@@ -402,7 +414,7 @@
   </div>
   <div class="g-cap" id="gCap"></div>
   <div class="g-buy" id="gBuy"></div>
-  <div class="dots" id="gDots"></div>
+  <div class="g-pad"></div>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -448,7 +460,7 @@ const I18N = {
     welcome: "👋 С возвращением! Заполнили данные с прошлого заказа — проверьте, всё ли верно.",
     confirm: "Подтвердить", cancel: "Отмена", sending: "Отправляем…", tg_only: "Оформить можно в Telegram ↗",
     goods: "Товары", delivery_line: "Доставка", free: "бесплатно", free_from: n => `бесплатно от ${n}`, free_left: n => `Добавьте ещё на ${n} RSD — и доставка будет бесплатной`, free_ok: n => `Доставка бесплатная — заказ от ${n} RSD`, bar_left: n => `ещё ${n} RSD до бесплатной доставки`, bar_free: "доставка бесплатно 🎉", total: "Итого",
-    cap_ready: "Готовое блюдо", cap_frozen: "Так выглядит в заморозке", cap_info: "Описание и состав", cap_cook: "Как приготовить",
+    card_frozen: "❄️ в заморозке", tab_frozen: "❄️ Заморозка", tab_ready: "🍽 Готовое", tab_info: "📋 Состав", tab_cook: "👩‍🍳 Готовка", cap_ready: "Готовое блюдо", cap_frozen: "Так выглядит в заморозке", cap_info: "Описание и состав", cap_cook: "Как приготовить",
     composition: "Состав", kbju: "КБЖУ на 100 г · расчётные значения", kcal: "ккал", prot: "белки", fat: "жиры", carb: "углеводы", soon: "Скоро добавим",
     items: n => { const m = n % 10, h = n % 100; return `${n} ${m === 1 && h !== 11 ? "позиция" : m >= 2 && m <= 4 && (h < 12 || h > 14) ? "позиции" : "позиций"}`; },
     err_unauthorized: "Откройте витрину из нашего бота в Telegram, чтобы оформить заказ.",
@@ -483,7 +495,7 @@ const I18N = {
     welcome: "👋 Dobro došli ponovo! Popunili smo podatke iz prošle porudžbine — proverite da li je sve tačno.",
     confirm: "Potvrdi", cancel: "Otkaži", sending: "Šaljemo…", tg_only: "Poručivanje je moguće u Telegramu ↗",
     goods: "Proizvodi", delivery_line: "Dostava", free: "besplatno", free_from: n => `besplatno od ${n}`, free_left: n => `Dodajte još za ${n} RSD — i dostava je besplatna`, free_ok: n => `Dostava je besplatna — porudžbina od ${n} RSD`, bar_left: n => `još ${n} RSD do besplatne dostave`, bar_free: "dostava besplatna 🎉", total: "Ukupno",
-    cap_ready: "Gotovo jelo", cap_frozen: "Ovako izgleda zamrznuto", cap_info: "Opis i sastav", cap_cook: "Način pripreme",
+    card_frozen: "❄️ zamrznuto", tab_frozen: "❄️ Zamrznuto", tab_ready: "🍽 Gotovo", tab_info: "📋 Sastav", tab_cook: "👩‍🍳 Priprema", cap_ready: "Gotovo jelo", cap_frozen: "Ovako izgleda zamrznuto", cap_info: "Opis i sastav", cap_cook: "Način pripreme",
     composition: "Sastav", kbju: "Nutritivne vrednosti na 100 g · približne vrednosti", kcal: "kcal", prot: "proteini", fat: "masti", carb: "UH", soon: "Uskoro",
     items: n => { const m = n % 10, h = n % 100; return `${n} ${m === 1 && h !== 11 ? "proizvod" : "proizvoda"}`; },
     err_unauthorized: "Otvorite prodavnicu iz našeg Telegram bota da biste poručili.",
@@ -520,7 +532,7 @@ const I18N = {
     welcome: "👋 Welcome back! We filled in your details from last time — please check they're correct.",
     confirm: "Confirm", cancel: "Cancel", sending: "Sending…", tg_only: "Order in Telegram ↗",
     goods: "Items", delivery_line: "Delivery", free: "free", free_from: n => `free from ${n}`, free_left: n => `Add ${n} RSD more — and delivery is free`, free_ok: n => `Free delivery — order of ${n} RSD or more`, bar_left: n => `${n} RSD more for free delivery`, bar_free: "free delivery 🎉", total: "Total",
-    cap_ready: "Ready dish", cap_frozen: "How it looks frozen", cap_info: "Description & ingredients", cap_cook: "How to cook",
+    card_frozen: "❄️ frozen", tab_frozen: "❄️ Frozen", tab_ready: "🍽 Cooked", tab_info: "📋 Ingredients", tab_cook: "👩‍🍳 How to cook", cap_ready: "Ready dish", cap_frozen: "How it looks frozen", cap_info: "Description & ingredients", cap_cook: "How to cook",
     composition: "Ingredients", kbju: "Nutrition per 100 g · estimated values", kcal: "kcal", prot: "protein", fat: "fat", carb: "carbs", soon: "Coming soon",
     items: n => `${n} ${n === 1 ? "item" : "items"}`,
     err_unauthorized: "Open the shop from our Telegram bot to place an order.",
@@ -1037,12 +1049,16 @@ const Stats = (() => {
   let sid = "";
   try { sid = Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(16).padStart(2, "0")).join(""); }
   catch(e){ sid = (Date.now().toString(16) + Math.random().toString(16).slice(2)).slice(0, 16); }
-  const st = { stage: 1, views: [], adds: [], order: "" };
+  const st = { stage: 1, views: [], adds: [], order: "", cats: 1, info: 0, cook: 0, presses: 0, errs: [] };
+  const t0 = Date.now(); let hiddenMs = 0, hiddenAt = 0, coMs = 0, coAt = 0;
+  const secs = () => Math.round((Date.now() - t0 - hiddenMs - (hiddenAt ? Date.now() - hiddenAt : 0)) / 1000);
+  const coSecs = () => Math.round((coMs + (coAt ? Date.now() - coAt : 0)) / 1000);
   let lastSent = "";
   function send(beacon){
     if (!on) return;
     const body = JSON.stringify({ kind: "stat", initData: tg.initData, stat: { sid, stage: st.stage,
-      views: st.views.slice(0, 40), adds: st.adds.slice(0, 40), order: st.order, lang: LANG, platform: String(tg.platform || "") } });
+      views: st.views.slice(0, 40), adds: st.adds.slice(0, 40), order: st.order, lang: LANG, platform: String(tg.platform || ""),
+      sec: Math.max(0, secs()), cats: st.cats, info: st.info, cook: st.cook, co_sec: coSecs(), presses: st.presses, errs: st.errs } });
     if (body === lastSent) return;
     lastSent = body;
     try {
@@ -1056,12 +1072,17 @@ const Stats = (() => {
     open(){ send(false); },
     view(id){ add(st.views, id); up(2); },
     add(id){ add(st.adds, id); up(3); },
-    checkout(){ up(4); send(false); },
+    checkout(){ up(4); if (!coAt) coAt = Date.now(); send(false); },
+    checkoutClosed(){ if (coAt){ coMs += Date.now() - coAt; coAt = 0; } },
+    confirm(fields){ st.presses++; (fields || []).forEach(f => { if (!st.errs.includes(f)) st.errs.push(f); }); },
+    cat(n){ if (n > st.cats) st.cats = n; },
+    tab(k){ if (k === "info") st.info = 1; if (k === "cook") st.cook = 1; },
     sent(orderId){ up(5); st.order = String(orderId || ""); send(false); },
     flush(){ send(true); },
+    hidden(h){ if (h && !hiddenAt) hiddenAt = Date.now(); if (!h && hiddenAt){ hiddenMs += Date.now() - hiddenAt; hiddenAt = 0; } },
   };
 })();
-document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") Stats.flush(); });
+document.addEventListener("visibilitychange", () => { const h = document.visibilityState === "hidden"; if (h) Stats.flush(); Stats.hidden(h); });
 window.addEventListener("pagehide", () => Stats.flush());
 // эмодзи категорий: если категории нет в списке — берётся 🍽 (или эмодзи в начале названия категории в таблице)
 const CAT_EMOJI = Object.assign({ "Котлеты": "🥩", "Фрикадельки": "🧆", "Блины": "🥞", "Запеканка": "🍰", "Пельмени": "🥟", "Вареники": "🥟", "Супы": "🍲", "Десерты": "🍰", "Наборы": "🎁" }, CFG.CAT_EMOJI || {});
@@ -1097,12 +1118,12 @@ function slidesOf(p){
   const ready = p.ready[0] ? [{ type: "img", src: imgUrl(p.ready[0]), cap: "cap_ready" }] : [];
   const frozen = p.frozen[0] ? [{ type: "img", src: imgUrl(p.frozen[0]), cap: "cap_frozen" }] : [];
   return [
-    ...(readyIsDup(p) ? [...frozen, ...ready] : [...ready, ...frozen]),
+    ...frozen, ...ready,
     { type: "info", cap: "cap_info" },
     ...(p.cook && COOK[p.cook] ? [{ type: "cook", cap: "cap_cook" }] : []),
   ];
 }
-const coverOf = p => (readyIsDup(p) ? (p.frozen[0] || p.ready[0]) : (p.ready[0] || p.frozen[0])) || "";
+const coverOf = p => (p.frozen[0] || p.ready[0]) || "";
 let products = FALLBACK_PRODUCTS.map(withCook);
 const esc = v => String(v == null ? "" : v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const imgUrl = f => /^(https?:)?\/\//.test(f) || f.startsWith("images/") || f.startsWith("data:") ? f : "images/" + f;
@@ -1133,7 +1154,8 @@ function cardHTML(p, i){ return `
     <article class="card" style="--i:${Math.min(i, 5)}">
       <button class="card-img" data-gallery="${p.id}" data-em="${catEmoji(p.category)}" aria-label="${esc(tr(p, "name"))}">
         ${coverOf(p) ? `<img src="${esc(imgUrl(coverOf(p)))}" alt="" loading="lazy" onerror="this.remove()">` : ""}
-        <span class="photo-badge">${coverOf(p) ? "📷" : "ℹ️"} ${slidesOf(p).length}</span>
+        ${p.frozen[0] ? `<span class="photo-badge">${esc(t("card_frozen"))}</span>` : ""}
+        <span class="card-dots">${slidesOf(p).map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</span>
       </button>
       <div class="card-body">
         <h3>${esc(tr(p, "name"))}</h3>
@@ -1164,7 +1186,7 @@ let spyLock = 0;
 function gotoCat(c){
   const sec = [...document.querySelectorAll(".cat-sec")].find(x => x.dataset.sec === c); if (!sec) return;
   const top = sec.getBoundingClientRect().top + window.scrollY - document.querySelector(".cats-wrap").offsetHeight + 2;
-  currentCategory = c; renderCats(); spyLock = Date.now() + 900;
+  currentCategory = c; renderCats(); spyLock = Date.now() + 900; Stats.cat(catsList().indexOf(c) + 1);
   window.scrollTo({ top, behavior: reduceMotion ? "auto" : "smooth" });
 }
 function spyCat(){
@@ -1174,6 +1196,7 @@ function spyCat(){
   document.querySelectorAll(".cat-sec").forEach(x => { if (x.getBoundingClientRect().top - h <= 0) cur = x.dataset.sec; });
   cur = cur || catsList()[0];
   if (cur && cur !== currentCategory){ currentCategory = cur; renderCats(); }
+  if (cur) Stats.cat(catsList().indexOf(cur) + 1);
 }
 let spyRaf = 0;
 window.addEventListener("scroll", () => { if (!spyRaf) spyRaf = requestAnimationFrame(() => { spyRaf = 0; spyCat(); }); }, { passive: true });
@@ -1241,6 +1264,7 @@ function openLayer(id){
   try { tg.BackButton.show(); } catch(e){}
 }
 function closeTop(){
+  if (stack[stack.length - 1] === "checkout") Stats.checkoutClosed();
   const id = stack.pop(); if (!id) return; $(id).classList.remove("open");
   if (!stack.length){ document.body.classList.remove("locked"); try { tg.BackButton.hide(); } catch(e){} }
 }
@@ -1290,8 +1314,15 @@ function showSlide(dir){
     setTimeout(() => { apply(); el().style.transform = `translateX(${dir*30}px)`;
       requestAnimationFrame(() => { el().style.opacity = 1; el().style.transform = "none"; }); }, 120);
   } else { apply(); el().style.opacity = 1; el().style.transform = "none"; }
-  $("gDots").innerHTML = gSlides.map((_, i) => `<i class="${i === gIdx ? "on" : ""}"></i>`).join("");
+  $("gDots").innerHTML = gSlides.map((x, i) => `<button class="${i === gIdx ? "on" : ""}" data-slide="${i}">${esc(t(TAB_OF[x.cap] || x.cap))}</button>`).join("");
+  Stats.tab(s.type === "img" ? s.cap : s.type);
 }
+const TAB_OF = { cap_frozen: "tab_frozen", cap_ready: "tab_ready", cap_info: "tab_info", cap_cook: "tab_cook" };
+$("gDots").addEventListener("click", e => {
+  const b = e.target.closest("[data-slide]"); if (!b) return;
+  const i = +b.dataset.slide; if (i === gIdx) return;
+  const d = i > gIdx ? 1 : -1; gIdx = i; showSlide(d); haptic.soft();
+});
 const go = d => { gIdx = (gIdx + d + gSlides.length) % gSlides.length; showSlide(d); haptic.soft(); };
 $("gPrev").onclick = () => go(-1); $("gNext").onclick = () => go(1);
 (() => { let x0 = null; const st = $("gStage");
@@ -1388,6 +1419,7 @@ function renderDelivBanner(){
   b.textContent = "🚚 " + t("deliv_days", list) + (first ? " · " + t("deliv_next", dayLabel(first.off, first.d) + (first.off > 1 ? "" : `, ${first.d.getDate()}. ${first.d.getMonth() + 1}`)) : "")
     + (z && z.free_from ? "\n" + t("deliv_fee", fmt(z.fee), fmt(z.free_from)) : "");
   b.hidden = false;
+  if ($("delivNote")) $("delivNote").textContent = b.textContent;
 }
 function refreshDayChips(){ renderDayChips(); }
 $("dayChips").addEventListener("click", e => {
@@ -1429,7 +1461,8 @@ if (tgUser){
 }
 $("client-nick").addEventListener("blur", e => { e.target.value = normNick(e.target.value); });
 
-function toast(msg){ const t = $("toast"); t.textContent = msg; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 2600); }
+let toastTimer = 0;
+function toast(msg){ const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2600); }
 
 const ERR_TEXT = new Proxy({}, { get: (_, k) => I18N.ru["err_" + k] ? t("err_" + k) : undefined });
 let sending = false;
@@ -1529,6 +1562,7 @@ $("confirmBtn").addEventListener("click", async () => {
     const sayToday = /(^|[^а-яa-z])(сегодня|danas|today)/i.test(dv);
     if (!dv || pickedDay === 0 || sayToday || dv.includes(todayStr)) errs.push(["f-date", "today_cutoff", TODAY_UNTIL]);
   }
+  Stats.confirm(errs.map(e => ({ "f-name": "name", "f-phone": "phone", "f-address": "address", "f-date": "date" })[e[0]] || "other"));
   if (errs.length){
     haptic.err();
     errs.forEach(([f, k, a]) => { $(f).classList.add("bad"); const m = document.createElement("small"); m.className = "err-msg"; m.textContent = t(k, a); $(f).appendChild(m); });
@@ -1698,7 +1732,7 @@ renderCats(); renderGrid(); updateCartBar(false); renderZonesAndPickup();
 loadCatalog().finally(applyStartCart);
 Stats.open();
 Logo.start();
-Floaters.start();
+/* фон отключён (19.12): лишний шум и батарея на слабых Android */
 </script>
 </body>
 </html>
