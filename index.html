@@ -1421,17 +1421,31 @@ function renderDelivBanner(){
   b.hidden = false;
   if ($("delivNote")) $("delivNote").textContent = b.textContent;
 }
-function refreshDayChips(){ renderDayChips(); }
-$("dayChips").addEventListener("click", e => {
-  const b = e.target.closest("[data-day]"); if (!b) return;
+// 19.12: при открытии оформления сразу выбраны ближайший день и слот 18–20; дублирующие поля скрыты — только кнопки
+function refreshDayChips(){ renderDayChips(); autoPick(); }
+function autoPick(){
+  const fixed = DELIVERY.days.length > 0;
+  $("deliv-date").hidden = fixed;
+  $("deliv-time").hidden = true;
+  if (fixed && pickedDay === null){ const b = $("dayChips").querySelector("[data-day]"); if (b) pickDay(b, true); }
+  if (!$("deliv-time").value){
+    const free = [...document.querySelectorAll("[data-slot]")].filter(x => !x.disabled);
+    const b = free.find(x => x.dataset.slot === "18–20") || free[0]; if (b) pickSlot(b, true);
+  }
+}
+$("dayChips").addEventListener("click", e => { const b = e.target.closest("[data-day]"); if (b) pickDay(b); });
+function pickDay(b, quiet){
   const off = +b.dataset.day, d = new Date(); d.setDate(d.getDate() + off);
   pickedDay = off;
   pickedISO = `${dd(d.getDate())}.${dd(d.getMonth()+1)}.${d.getFullYear()}`;
   $("deliv-date").value = b.textContent;
   document.querySelectorAll("#dayChips [data-day]").forEach(x => x.classList.toggle("on", x === b));
-  haptic.soft(); $("f-date").classList.remove("bad"); $("f-date").querySelectorAll(".err-msg").forEach(x => x.remove());
+  if (!quiet) haptic.soft();
+  $("f-date").classList.remove("bad"); $("f-date").querySelectorAll(".err-msg").forEach(x => x.remove());
   updateSlots();
-});
+  if (!$("deliv-time").value && quiet === undefined) autoPickSlot();
+}
+function autoPickSlot(){ const free = [...document.querySelectorAll("[data-slot]")].filter(x => !x.disabled); const b = free.find(x => x.dataset.slot === "18–20") || free[0]; if (b) pickSlot(b, true); }
 $("deliv-date").addEventListener("input", () => { pickedDay = null; pickedISO = ""; document.querySelectorAll("#dayChips [data-day]").forEach(x => x.classList.remove("on")); updateSlots(); });
 
 // подсказки времени; на «сегодня» прошедшие слоты недоступны
@@ -1443,12 +1457,13 @@ function updateSlots(){
     if (b.disabled && b.classList.contains("on")){ b.classList.remove("on"); $("deliv-time").value = ""; }
   });
 }
-document.querySelectorAll("[data-slot]").forEach(b => b.addEventListener("click", () => {
+function pickSlot(b, quiet){
   if (b.disabled) return;
   $("deliv-time").value = b.dataset.slot;
   document.querySelectorAll("[data-slot]").forEach(x => x.classList.toggle("on", x === b));
-  haptic.soft();
-}));
+  if (!quiet) haptic.soft();
+}
+document.querySelectorAll("[data-slot]").forEach(b => b.addEventListener("click", () => pickSlot(b)));
 $("deliv-time").addEventListener("input", () => document.querySelectorAll("[data-slot]").forEach(x => x.classList.toggle("on", x.dataset.slot === $("deliv-time").value)));
 document.querySelectorAll(".field input").forEach(i => i.addEventListener("input", () => { const f = i.closest(".field"); f.classList.remove("bad"); f.querySelectorAll(".err-msg").forEach(x => x.remove()); }));
 
