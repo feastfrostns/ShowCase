@@ -1103,7 +1103,9 @@ const COOK_RULES = [
 function withCook(p){
   const text = `${p.name} ${p.category}`;
   const rule = COOK_RULES.find(([re]) => re.test(text));
-  const ready = (p.ready || []).filter(Boolean), frozen = (p.images || []).filter(f => !/^cook_/.test(f));
+  let ready = (p.ready || []).filter(Boolean), frozen = (p.images || []).filter(f => !/^cook_/.test(f));
+  // Блин без начинки: на фото только пустые блины (остальные фото — с начинкой, вводят в заблуждение)
+  if (/без\s*начинк/i.test(p.name)) { ready = ["p13_1.webp"]; frozen = []; }
   return { ...p, ready, frozen, cook: rule ? rule[1] : "", kbju: p.kbju || null, composition: p.composition || "" };
 }
 // Слайды карусели: 1) готовое блюдо 2) как выглядит замороженным 3) описание, состав, КБЖУ 4) как готовить
@@ -1114,16 +1116,23 @@ function readyIsDup(p){
   const r = p.ready[0]; if (!r) return false;
   return products.some(q => q !== p && q.ready[0] === r && products.indexOf(q) < products.indexOf(p));
 }
+// Фото заморозки, которое стоит ещё у другого товара (одно фото на два вида блинов) — главным не ставим,
+// первым идёт готовое: оно у каждого своё.
+function frozenIsDup(p){
+  const f = p.frozen[0]; if (!f) return false;
+  return products.some(q => q.id !== p.id && q.frozen[0] === f);
+}
+const frozenFirst = p => !!p.frozen[0] && !(p.ready[0] && frozenIsDup(p));
 function slidesOf(p){
   const ready = p.ready[0] ? [{ type: "img", src: imgUrl(p.ready[0]), cap: "cap_ready" }] : [];
   const frozen = p.frozen[0] ? [{ type: "img", src: imgUrl(p.frozen[0]), cap: "cap_frozen" }] : [];
   return [
-    ...frozen, ...ready,
+    ...(frozenFirst(p) ? [...frozen, ...ready] : [...ready, ...frozen]),
     { type: "info", cap: "cap_info" },
     ...(p.cook && COOK[p.cook] ? [{ type: "cook", cap: "cap_cook" }] : []),
   ];
 }
-const coverOf = p => (p.frozen[0] || p.ready[0]) || "";
+const coverOf = p => (frozenFirst(p) ? p.frozen[0] : (p.ready[0] || p.frozen[0])) || "";
 let products = FALLBACK_PRODUCTS.map(withCook);
 const esc = v => String(v == null ? "" : v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const imgUrl = f => /^(https?:)?\/\//.test(f) || f.startsWith("images/") || f.startsWith("data:") ? f : "images/" + f;
@@ -1154,7 +1163,7 @@ function cardHTML(p, i){ return `
     <article class="card" style="--i:${Math.min(i, 5)}">
       <button class="card-img" data-gallery="${p.id}" data-em="${catEmoji(p.category)}" aria-label="${esc(tr(p, "name"))}">
         ${coverOf(p) ? `<img src="${esc(imgUrl(coverOf(p)))}" alt="" loading="lazy" onerror="this.remove()">` : ""}
-        ${p.frozen[0] ? `<span class="photo-badge">${esc(t("card_frozen"))}</span>` : ""}
+        ${frozenFirst(p) ? `<span class="photo-badge">${esc(t("card_frozen"))}</span>` : ""}
         <span class="card-dots">${slidesOf(p).map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</span>
       </button>
       <div class="card-body">
