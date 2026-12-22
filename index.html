@@ -106,6 +106,12 @@
   .g-buy{display:flex;justify-content:center;padding:6px 16px 0}
   .g-buy .buy-btn{width:100%;max-width:360px;padding:14px;border:0;border-radius:16px;background:var(--cheese);color:#1a1300;font:inherit;font-weight:800;font-size:16px;cursor:pointer}
   .g-buy .stepper{transform:scale(1.15)}
+  .g-buy{flex-direction:column;align-items:center;gap:6px}
+  .g-row{display:flex;gap:10px;align-items:center;width:100%;max-width:420px}
+  .g-row .stepper{transform:none;flex:none}
+  .g-row .buy-btn{flex:1;padding:14px 10px;font-size:15px}
+  .g-link{background:none;border:0;color:#c9ccd2;font:inherit;font-weight:700;font-size:13.5px;padding:6px 10px;cursor:pointer}
+  .g-link b{color:var(--cheese)}
   .pay-note{margin:10px 0 2px;padding:10px 12px;border-radius:12px;background:rgba(120,220,140,.08);border:1px solid rgba(120,220,140,.25);font-size:13.5px;font-weight:700}
   .zone-note{display:block;margin-top:6px;color:var(--muted);font-size:12.5px;line-height:1.4}
   .err-msg{display:block;margin-top:5px;color:var(--danger);font-size:12.5px;font-weight:600;line-height:1.35}
@@ -243,7 +249,7 @@
   .g-title{font-weight:800;font-size:15px}
   .g-title small{display:block;color:var(--muted);font-weight:600;font-size:12px}
   .g-close{width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.08);font-size:22px;display:grid;place-items:center}
-  .g-stage{flex:1;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:pan-y}
+  .g-stage{flex:1;position:relative;display:flex;align-items:flex-start;padding-top:6px;justify-content:center;overflow:hidden;touch-action:pan-y}
   .g-stage img{max-width:92%;max-height:86%;border-radius:16px;object-fit:contain;box-shadow:0 20px 60px rgba(0,0,0,.7);transition:transform .25s,opacity .25s}
   .g-nav{position:absolute;bottom:6px;z-index:2;width:44px;height:44px;border-radius:50%;
     background:rgba(255,255,255,.09);font-size:20px;display:grid;place-items:center}
@@ -273,8 +279,12 @@
   .ck-tip{margin-top:14px;padding:11px 13px;border-radius:13px;font-size:13.5px;font-weight:700;line-height:1.4;
     background:linear-gradient(135deg,rgba(169,231,255,.08),rgba(255,200,58,.1));border:1px solid var(--line-2)}
   .dots{display:flex;justify-content:center;gap:7px;padding:18px 0 calc(22px + var(--safe-b))}
-  .g-tabs{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:4px 12px 10px}
-  .g-tabs button{padding:7px 11px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#c9ccd2;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+  /* вкладки всегда в одну строку (иначе 4 вкладки переносятся и фото у разных товаров стоит на разной высоте); не влезли — листаются вбок */
+  .g-tabs{display:flex;gap:4px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:4px 12px 10px;min-height:46px}
+  .g-tabs::-webkit-scrollbar{display:none}
+  @media (max-width:380px){.g-tabs{padding:4px 6px 10px;gap:3px}.g-tabs button{padding:6px 6px!important;font-size:11px!important}}
+  .g-tabs button:first-child{margin-left:auto}.g-tabs button:last-child{margin-right:auto}
+  .g-tabs button{flex:none;white-space:nowrap;padding:6px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#c9ccd2;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
   .g-tabs button.on{background:var(--cheese);border-color:var(--cheese);color:var(--cheese-ink)}
   .g-pad{height:calc(18px + var(--safe-b))}
   .dots i{width:7px;height:7px;border-radius:4px;background:rgba(255,255,255,.22);transition:width .25s,background .25s}
@@ -330,25 +340,6 @@
     <div class="pay-note" data-i18n="pay">💵 Оплата наличными при получении</div>
     <div class="deliv-note" id="delivNote"></div>
 
-    <div class="field" hidden>
-      <label data-i18n="get_way">Способ получения</label>
-      <div class="seg" id="segType">
-        <button data-val="Доставка" class="on" data-i18n="delivery">🚚 Доставка</button>
-        <button data-val="Самовывоз" data-i18n="pickup">🏃 Самовывоз</button>
-      </div>
-    </div>
-    <div class="field" id="pickupField" style="display:none">
-      <label data-i18n="where_pick">Где забрать</label>
-      <div class="pickup">
-        <iframe id="pickupMap" loading="lazy" title="Место выдачи"></iframe>
-        <div class="pickup-info">
-          <b id="pickupTitle"></b>
-          <span id="pickupAddr"></span>
-          <small id="pickupNote"></small>
-          <button type="button" id="mapBtn" data-i18n="open_maps">Открыть в картах ↗</button>
-        </div>
-      </div>
-    </div>
     <div class="field" id="zoneField">
       <label data-i18n="zone">Зона доставки</label>
       <div class="seg" id="segZone"></div>
@@ -447,7 +438,7 @@ const I18N = {
     get_way: "Способ получения", delivery: "🚚 Доставка", pickup: "🏃 Самовывоз",
     where_pick: "Где забрать", open_maps: "Открыть в картах ↗", zone: "Зона доставки",
     date: "Дата получения", date_ph: "Выберите или впишите дату",
-    today: "Сегодня", tomorrow: "Завтра", after: "Послезавтра", wd: ["вс","пн","вт","ср","чт","пт","сб"], date_pick: "Выберите день доставки", day_note: "Нужен другой день? Напишите в комментарии — всё возможно, стоит только захотеть 🚀", err_many: n => `Проверьте поля, отмеченные красным (${n})`, about: "Домашняя еда в заморозке — готовите дома за 15–25 минут", pay: "💵 Оплата наличными при получении", suburb_note: "Пригород: Петроварадин, Сремска-Каменица, Ветерник и всё, что примыкает к Нови-Саду", to_cart: "В корзину", next_cat: s => `Дальше: ${s} ↓`, err_empty: "Заполните это поле", deliv_fee: (f, n) => `Доставка ${f} RSD, от ${n} RSD — бесплатно`, deliv_days: s => `Доставка: ${s}`, deliv_next: s => `ближайшая — ${s}`, err_day: "Выберите день доставки", promo_banner: n => `Скидка ${n}% на первый заказ`, promo_checkout: n => `Первый заказ у нас? Скидка ${n}% — посчитаем при подтверждении`, err_bad_day: "В этот день мы не возим — выберите другой день или напишите в комментарии",
+    today: "Сегодня", tomorrow: "Завтра", after: "Послезавтра", wd: ["вс","пн","вт","ср","чт","пт","сб"], date_pick: "Выберите день доставки", day_note: "Нужен другой день? Напишите в комментарии — постараемся подстроиться.", err_many: n => `Проверьте поля, отмеченные красным (${n})`, about: "Домашняя еда в заморозке — готовите дома за 15–25 минут", pay: "💵 Оплата наличными при получении", suburb_note: "Пригород: Петроварадин, Сремска-Каменица, Ветерник и всё, что примыкает к Нови-Саду", to_cart: "В корзину", g_checkout: "Оформить", g_back: "Добавить ещё что-нибудь", g_incart: (n, s) => `В корзине ${n} шт · ${s} RSD — <b>оформить →</b>`, next_cat: s => `Дальше: ${s} ↓`, err_empty: "Заполните это поле", deliv_fee: (f, n) => `Доставка ${f} RSD, от ${n} RSD — бесплатно`, deliv_days: s => `Доставка: ${s}`, deliv_next: s => `ближайшая — ${s}`, err_day: "Выберите день доставки", promo_banner: n => `Скидка ${n}% на первый заказ`, promo_checkout: n => `Первый заказ у нас? Скидка ${n}% — посчитаем при подтверждении`, err_bad_day: "В этот день мы не возим — выберите другой день или напишите в комментарии",
     time: "Время", time_ph: "Выберите или впишите время",
     name: "Имя", name_ph: "Как обращаться", nick: "Ник в Telegram", phone: "Телефон",
     address: "Адрес доставки", address_ph: "Улица, дом, кв",
@@ -460,7 +451,7 @@ const I18N = {
     welcome: "👋 С возвращением! Заполнили данные с прошлого заказа — проверьте, всё ли верно.",
     confirm: "Подтвердить", cancel: "Отмена", sending: "Отправляем…", tg_only: "Оформить можно в Telegram ↗",
     goods: "Товары", delivery_line: "Доставка", free: "бесплатно", free_from: n => `бесплатно от ${n}`, free_left: n => `Добавьте ещё на ${n} RSD — и доставка будет бесплатной`, free_ok: n => `Доставка бесплатная — заказ от ${n} RSD`, bar_left: n => `ещё ${n} RSD до бесплатной доставки`, bar_free: "доставка бесплатно 🎉", total: "Итого",
-    card_frozen: "❄️ в заморозке", tab_frozen: "❄️ Заморозка", tab_ready: "🍽 Готовое", tab_info: "📋 Состав", tab_cook: "👩‍🍳 Готовка", cap_ready: "Готовое блюдо", cap_frozen: "Так выглядит в заморозке", cap_info: "Описание и состав", cap_cook: "Как приготовить",
+    card_frozen: "❄️ в заморозке", tab_frozen: "❄️ Заморозка", tab_ready: "🍽 Готовое", tab_info: "📋 Состав", tab_cook: "👩‍🍳 Готовка", cap_ready: "Готовое блюдо", cap_frozen: "Так выглядит в заморозке", cap_close: "Заморозка крупным планом", cap_pack: "Так приходит к вам — в вакуумной упаковке", cap_info: "Описание и состав", cap_cook: "Как приготовить",
     composition: "Состав", kbju: "КБЖУ на 100 г · расчётные значения", kcal: "ккал", prot: "белки", fat: "жиры", carb: "углеводы", soon: "Скоро добавим",
     items: n => { const m = n % 10, h = n % 100; return `${n} ${m === 1 && h !== 11 ? "позиция" : m >= 2 && m <= 4 && (h < 12 || h > 14) ? "позиции" : "позиций"}`; },
     err_unauthorized: "Откройте витрину из нашего бота в Telegram, чтобы оформить заказ.",
@@ -482,7 +473,7 @@ const I18N = {
     get_way: "Način preuzimanja", delivery: "🚚 Dostava", pickup: "🏃 Lično preuzimanje",
     where_pick: "Gde preuzeti", open_maps: "Otvori u mapama ↗", zone: "Zona dostave",
     date: "Datum", date_ph: "Izaberite ili upišite datum",
-    today: "Danas", tomorrow: "Sutra", after: "Prekosutra", wd: ["ned","pon","uto","sre","čet","pet","sub"], date_pick: "Izaberite dan dostave", day_note: "Treba vam drugi dan? Napišite u komentaru — sve je moguće, samo treba poželeti 🚀", err_many: n => `Proverite polja označena crvenom (${n})`, about: "Domaća smrznuta jela — spremate ih kod kuće za 15–25 minuta", pay: "💵 Plaćanje gotovinom pri preuzimanju", suburb_note: "Prigradska zona: Petrovaradin, Sremska Kamenica, Veternik i sva naselja uz Novi Sad", to_cart: "U korpu", next_cat: s => `Dalje: ${s} ↓`, err_empty: "Popunite ovo polje", deliv_fee: (f, n) => `Dostava ${f} RSD, od ${n} RSD — besplatno`, deliv_days: s => `Dostava: ${s}`, deliv_next: s => `najbliža — ${s}`, err_day: "Izaberite dan dostave", promo_banner: n => `Popust ${n}% na prvu porudžbinu`, promo_checkout: n => `Prva porudžbina kod nas? Popust ${n}% — obračunaćemo pri potvrdi`, err_bad_day: "Tog dana ne dostavljamo — izaberite drugi dan ili napišite u komentaru",
+    today: "Danas", tomorrow: "Sutra", after: "Prekosutra", wd: ["ned","pon","uto","sre","čet","pet","sub"], date_pick: "Izaberite dan dostave", day_note: "Treba vam drugi dan? Napišite u komentaru — potrudićemo se da se prilagodimo.", err_many: n => `Proverite polja označena crvenom (${n})`, about: "Domaća smrznuta jela — spremate ih kod kuće za 15–25 minuta", pay: "💵 Plaćanje gotovinom pri preuzimanju", suburb_note: "Prigradska zona: Petrovaradin, Sremska Kamenica, Veternik i sva naselja uz Novi Sad", to_cart: "U korpu", g_checkout: "Poruči", g_back: "Dodaj još nešto", g_incart: (n, s) => `U korpi ${n} kom · ${s} RSD — <b>poruči →</b>`, next_cat: s => `Dalje: ${s} ↓`, err_empty: "Popunite ovo polje", deliv_fee: (f, n) => `Dostava ${f} RSD, od ${n} RSD — besplatno`, deliv_days: s => `Dostava: ${s}`, deliv_next: s => `najbliža — ${s}`, err_day: "Izaberite dan dostave", promo_banner: n => `Popust ${n}% na prvu porudžbinu`, promo_checkout: n => `Prva porudžbina kod nas? Popust ${n}% — obračunaćemo pri potvrdi`, err_bad_day: "Tog dana ne dostavljamo — izaberite drugi dan ili napišite u komentaru",
     time: "Vreme", time_ph: "Izaberite ili upišite vreme",
     name: "Ime", name_ph: "Kako da vam se obraćamo", nick: "Telegram nalog", phone: "Telefon",
     address: "Adresa za dostavu", address_ph: "Ulica, broj, stan",
@@ -495,7 +486,7 @@ const I18N = {
     welcome: "👋 Dobro došli ponovo! Popunili smo podatke iz prošle porudžbine — proverite da li je sve tačno.",
     confirm: "Potvrdi", cancel: "Otkaži", sending: "Šaljemo…", tg_only: "Poručivanje je moguće u Telegramu ↗",
     goods: "Proizvodi", delivery_line: "Dostava", free: "besplatno", free_from: n => `besplatno od ${n}`, free_left: n => `Dodajte još za ${n} RSD — i dostava je besplatna`, free_ok: n => `Dostava je besplatna — porudžbina od ${n} RSD`, bar_left: n => `još ${n} RSD do besplatne dostave`, bar_free: "dostava besplatna 🎉", total: "Ukupno",
-    card_frozen: "❄️ zamrznuto", tab_frozen: "❄️ Zamrznuto", tab_ready: "🍽 Gotovo", tab_info: "📋 Sastav", tab_cook: "👩‍🍳 Priprema", cap_ready: "Gotovo jelo", cap_frozen: "Ovako izgleda zamrznuto", cap_info: "Opis i sastav", cap_cook: "Način pripreme",
+    card_frozen: "❄️ zamrznuto", tab_frozen: "❄️ Zamrznuto", tab_ready: "🍽 Gotovo", tab_info: "📋 Sastav", tab_cook: "👩‍🍳 Priprema", cap_ready: "Gotovo jelo", cap_frozen: "Ovako izgleda zamrznuto", cap_close: "Zamrznuto, izbliza", cap_pack: "Ovako stiže do vas — u vakuum pakovanju", cap_info: "Opis i sastav", cap_cook: "Način pripreme",
     composition: "Sastav", kbju: "Nutritivne vrednosti na 100 g · približne vrednosti", kcal: "kcal", prot: "proteini", fat: "masti", carb: "UH", soon: "Uskoro",
     items: n => { const m = n % 10, h = n % 100; return `${n} ${m === 1 && h !== 11 ? "proizvod" : "proizvoda"}`; },
     err_unauthorized: "Otvorite prodavnicu iz našeg Telegram bota da biste poručili.",
@@ -510,16 +501,16 @@ const I18N = {
     order_ok: id => `🧾 Porudžbina ${id} je poslata! Odgovorićemo u četu sa botom`, demo_ok: "🔥 Porudžbina poslata! (demo)",
     pickup_title: "Pored kafića Freeshka", pickup_note: "Nismo ni na koji način povezani sa kafićem — samo je zgodno mesto za susret.",
     zones: { "Нови-Сад": "Novi Sad", "Пригород": "Okolina" },
-    cats: { "Котлеты": "Pljeskavice", "Фрикадельки": "Ćuftice", "Блины": "Palačinke", "Запеканка": "Poslastice od sira" },
+    cats: { "Котлеты": "Pljeskavice", "Фрикадельки": "Ćuftice", "Блины": "Palačinke", "Запеканка": "Poslastice od sira", "Лазанья": "Lazanja" },
     pcs: "kom", gram: "g",
   },
   en: {
-    err_many: n => `Please check the fields marked in red (${n})`, about: "Homemade frozen meals — cook at home in 15–25 minutes", pay: "💵 Cash payment on delivery", suburb_note: "Suburbs: Petrovaradin, Sremska Kamenica, Veternik and areas adjoining Novi Sad", to_cart: "Add to cart", next_cat: s => `Next: ${s} ↓`, err_empty: "Please fill this in", deliv_fee: (f, n) => `Delivery ${f} RSD, free from ${n} RSD`,
+    err_many: n => `Please check the fields marked in red (${n})`, about: "Homemade frozen meals — cook at home in 15–25 minutes", pay: "💵 Cash payment on delivery", suburb_note: "Suburbs: Petrovaradin, Sremska Kamenica, Veternik and areas adjoining Novi Sad", to_cart: "Add to cart", g_checkout: "Checkout", g_back: "Add something else", g_incart: (n, s) => `${n} in cart · ${s} RSD — <b>checkout →</b>`, next_cat: s => `Next: ${s} ↓`, err_empty: "Please fill this in", deliv_fee: (f, n) => `Delivery ${f} RSD, free from ${n} RSD`,
     order: "Checkout", order_sub: "pre-order", checkout: "🚀 Pre-order",
     get_way: "How to get it", delivery: "🚚 Delivery", pickup: "🏃 Pickup",
     where_pick: "Pickup point", open_maps: "Open in Maps ↗", zone: "Delivery zone",
     date: "Date", date_ph: "Pick or type a date",
-    today: "Today", tomorrow: "Tomorrow", after: "Day after", wd: ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"], date_pick: "Pick a delivery day", day_note: "Need another day? Write it in the comment — anything is possible if you really want it 🚀", deliv_days: s => `Delivery: ${s}`, deliv_next: s => `next — ${s}`, err_day: "Please pick a delivery day", promo_banner: n => `${n}% off your first order`, promo_checkout: n => `First order with us? ${n}% off — applied when we confirm`, err_bad_day: "We don't deliver on that day — pick another day or write in the comment",
+    today: "Today", tomorrow: "Tomorrow", after: "Day after", wd: ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"], date_pick: "Pick a delivery day", day_note: "Need another day? Write it in the comment — we'll do our best to fit you in.", deliv_days: s => `Delivery: ${s}`, deliv_next: s => `next — ${s}`, err_day: "Please pick a delivery day", promo_banner: n => `${n}% off your first order`, promo_checkout: n => `First order with us? ${n}% off — applied when we confirm`, err_bad_day: "We don't deliver on that day — pick another day or write in the comment",
     time: "Time", time_ph: "Pick or type a time",
     name: "Name", name_ph: "Your name", nick: "Telegram username", phone: "Phone",
     address: "Delivery address", address_ph: "Street, building, apt",
@@ -532,7 +523,7 @@ const I18N = {
     welcome: "👋 Welcome back! We filled in your details from last time — please check they're correct.",
     confirm: "Confirm", cancel: "Cancel", sending: "Sending…", tg_only: "Order in Telegram ↗",
     goods: "Items", delivery_line: "Delivery", free: "free", free_from: n => `free from ${n}`, free_left: n => `Add ${n} RSD more — and delivery is free`, free_ok: n => `Free delivery — order of ${n} RSD or more`, bar_left: n => `${n} RSD more for free delivery`, bar_free: "free delivery 🎉", total: "Total",
-    card_frozen: "❄️ frozen", tab_frozen: "❄️ Frozen", tab_ready: "🍽 Cooked", tab_info: "📋 Ingredients", tab_cook: "👩‍🍳 How to cook", cap_ready: "Ready dish", cap_frozen: "How it looks frozen", cap_info: "Description & ingredients", cap_cook: "How to cook",
+    card_frozen: "❄️ frozen", tab_frozen: "❄️ Frozen", tab_ready: "🍽 Cooked", tab_info: "📋 Ingredients", tab_cook: "👩‍🍳 How to cook", cap_ready: "Ready dish", cap_frozen: "How it looks frozen", cap_close: "Frozen, close-up", cap_pack: "How it arrives — vacuum-packed", cap_info: "Description & ingredients", cap_cook: "How to cook",
     composition: "Ingredients", kbju: "Nutrition per 100 g · estimated values", kcal: "kcal", prot: "protein", fat: "fat", carb: "carbs", soon: "Coming soon",
     items: n => `${n} ${n === 1 ? "item" : "items"}`,
     err_unauthorized: "Open the shop from our Telegram bot to place an order.",
@@ -547,7 +538,7 @@ const I18N = {
     order_ok: id => `🧾 Order ${id} sent! We'll reply in the bot chat`, demo_ok: "🔥 Pre-order sent! (demo)",
     pickup_title: "Next to Freeshka café", pickup_note: "We're not affiliated with the café — it's just a handy meeting spot.",
     zones: { "Нови-Сад": "Novi Sad", "Пригород": "Suburbs" },
-    cats: { "Котлеты": "Patties", "Фрикадельки": "Meatballs", "Блины": "Crepes", "Запеканка": "Cottage cheese bakes" },
+    cats: { "Котлеты": "Patties", "Фрикадельки": "Meatballs", "Блины": "Crepes", "Запеканка": "Cottage cheese bakes", "Лазанья": "Lasagne" },
     pcs: "pcs", gram: "g",
   },
 };
@@ -1019,21 +1010,21 @@ const Floaters = (() => {
    ============================================================ */
 // Запасной каталог: показывается, пока грузится таблица, или если она недоступна
 const FALLBACK_PRODUCTS = [
-  { id: 1, name_sr: "Pileće sa povrćem", name_en: "Chicken & veggie", desc_sr: "Sočne pileće pljeskavice sa svežim povrćem.", desc_en: "Juicy chicken patties with fresh vegetables.", category: "Котлеты", name: "Куриные с овощами", price: 650, desc: "Сочные куриные котлеты со свежими овощами.", weight: "6 шт · 480 г", images: ["images/p1_1.webp", "images/p1_2.webp", "images/p1_3.webp"] },
-  { id: 2, name_sr: "Klasične pileće", name_en: "Classic chicken", desc_sr: "Nežne pileće pljeskavice po klasičnom receptu.", desc_en: "Tender chicken patties, classic recipe.", category: "Котлеты", name: "Куриные классические", price: 650, desc: "Нежные куриные котлеты по классическому рецепту.", weight: "6 шт · 480 г", images: ["images/p2_1.webp", "images/p2_2.webp", "images/p2_3.webp"] },
-  { id: 3, name_sr: "Gnezdo sa ananasom", name_en: "Pineapple nest", desc_sr: "Sočna pljeskavica sa ananasom i kačkavaljem.", desc_en: "Juicy patty topped with pineapple and cheese.", category: "Котлеты", name: "Гнездо с ананасом", price: 770, desc: "Сочная котлета под ананасом и сыром.", weight: "4 шт · 500 г", images: ["images/p3_1.webp", "images/p3_2.webp", "images/p3_3.webp"] },
-  { id: 4, name_sr: "Gnezdo sa paradajzom", name_en: "Tomato nest", desc_sr: "Pljeskavica sa paradajzom i kačkavaljem.", desc_en: "Patty topped with tomato and cheese.", category: "Котлеты", name: "Гнездо с помидором", price: 770, desc: "Котлета со томатом и сыром.", weight: "4 шт · 500 г", images: ["images/p4_1.webp", "images/p4_2.webp", "images/p4_3.webp"] },
-  { id: 5, name_sr: "Gnezdo sa pečurkama", name_en: "Mushroom nest", desc_sr: "Pljeskavica sa pečurkama pod kačkavaljem.", desc_en: "Patty with mushrooms under a cheese crust.", category: "Котлеты", name: "Гнездо с грибами", price: 850, desc: "Котлета с грибами под сыром.", weight: "4 шт · 500 г", images: ["images/p5_1.webp", "images/p5_2.webp", "images/p5_3.webp"] },
-  { id: 6, name_sr: "Medići (za decu)", name_en: "Teddy bears (kids)", desc_sr: "Mini pljeskavice za decu.", desc_en: "Mini patties for kids.", category: "Котлеты", name: "Мишки (детские)", price: 550, desc: "Детские мини-котлетки.", weight: "", images: ["images/p6_1.webp", "images/p6_2.webp", "images/p6_3.webp"] },
-  { id: 7, name_sr: "Klasične pileće", name_en: "Classic chicken", desc_sr: "Pileće ćuftice.", desc_en: "Chicken meatballs.", category: "Фрикадельки", name: "Куриные классические", price: 700, desc: "Куриные фрикадельки.", weight: "500 г", images: ["images/p7_1.webp", "images/p7_2.webp", "images/p7_3.webp"] },
-  { id: 8, name_sr: "Pileće sa povrćem", name_en: "Chicken & veggie", desc_sr: "Ćuftice sa povrćem.", desc_en: "Meatballs with vegetables.", category: "Фрикадельки", name: "Куриные с овощами", price: 800, desc: "Фрикадельки с овощами.", weight: "500 г", images: ["images/p8_1.webp", "images/p8_2.webp", "images/p8_3.webp"] },
-  { id: 9, name_sr: "Sir i šunka", name_en: "Cheese & ham", desc_sr: "Palačinke sa šunkom i sirom.", desc_en: "Crepes with ham and cheese.", category: "Блины", name: "Сыр + Ветчина", price: 1000, desc: "Блинчики с ветчиной и сыром.", weight: "8 шт · 720 г", ready: ["images/p9_1.webp", "images/p9_2.webp"], images: ["images/p9_3.webp"] },
-  { id: 10, name_sr: "Žulijen", name_en: "Julienne", desc_sr: "Palačinke sa piletinom i pečurkama.", desc_en: "Crepes with chicken and mushrooms.", category: "Блины", name: "Жульен", price: 1000, desc: "Блинчики с курицей и грибами.", weight: "8 шт · 720 г", ready: ["images/p10_1.webp", "images/p10_2.webp"], images: ["images/p10_3.webp"] },
-  { id: 11, name_sr: "Jabuka i cimet", name_en: "Apple & cinnamon", desc_sr: "Palačinke sa jabukom i cimetom.", desc_en: "Crepes with apple and cinnamon.", category: "Блины", name: "Яблоко + Корица", price: 850, desc: "Блины с яблоком и корицей.", weight: "8 шт · 720 г", ready: ["images/p11_1.webp", "images/p11_2.webp"], images: ["images/p11_3.webp"] },
-  { id: 12, name_sr: "Sveži sir", name_en: "Cottage cheese", desc_sr: "Palačinke sa svežim sirom.", desc_en: "Crepes with cottage cheese.", category: "Блины", name: "Творог", price: 850, desc: "Блинчики с творогом.", weight: "8 шт · 720 г", ready: ["images/p12_1.webp", "images/p12_2.webp"], images: ["images/p12_3.webp"] },
-  { id: 13, name_sr: "Bez nadeva (kom)", name_en: "Plain (each)", desc_sr: "Tanke palačinke (1 kom).", desc_en: "Thin crepes (1 pc).", category: "Блины", name: "БЕЗ начинки (шт)", price: 35, desc: "Тонкие блинчики (1 шт).", weight: "1 шт", images: ["images/p13_1.webp", "images/p13_2.webp", "images/p13_3.webp"] },
-  { id: 14, name_sr: "Klasična", name_en: "Classic", desc_sr: "Zapečena poslastica od svežeg sira.", desc_en: "Baked cottage cheese dessert.", category: "Запеканка", name: "Творог Классич", price: 600, desc: "Творожная запеканка.", weight: "500 г", images: [] },
-  { id: 15, name_sr: "Sa višnjama", name_en: "With sour cherries", desc_sr: "Poslastica od svežeg sira sa višnjama.", desc_en: "Cottage cheese bake with sour cherries.", category: "Запеканка", name: "Творог + Вишня", price: 650, desc: "Запеканка с вишней.", weight: "500 г", ready: ["images/p15_1.webp", "images/p15_2.webp", "images/p15_3.webp"], images: [] }
+  { id: 1, name_sr: "Pileće sa povrćem", name_en: "Chicken & veggie", desc_sr: "Sočne pileće pljeskavice sa svežim povrćem.", desc_en: "Juicy chicken patties with fresh vegetables.", category: "Котлеты", name: "Куриные с овощами", price: 650, desc: "Сочные куриные котлеты со свежими овощами.", weight: "6 шт · 480 г", ready: [], images: ["images/p1_1.webp"] },
+  { id: 2, name_sr: "Klasične pileće", name_en: "Classic chicken", desc_sr: "Nežne pileće pljeskavice po klasičnom receptu.", desc_en: "Tender chicken patties, classic recipe.", category: "Котлеты", name: "Куриные классические", price: 650, desc: "Нежные куриные котлеты по классическому рецепту.", weight: "6 шт · 480 г", ready: [], images: ["images/f_kotl_klass_doska.webp", "images/f_kotl_klass_close.webp"] },
+  { id: 3, name_sr: "Gnezdo sa ananasom", name_en: "Pineapple nest", desc_sr: "Sočna pljeskavica sa ananasom i kačkavaljem.", desc_en: "Juicy patty topped with pineapple and cheese.", category: "Котлеты", name: "Гнездо с ананасом", price: 770, desc: "Сочная котлета под ананасом и сыром.", weight: "4 шт · 500 г", ready: [], images: ["images/p3_2.webp"] },
+  { id: 4, name_sr: "Gnezdo sa paradajzom", name_en: "Tomato nest", desc_sr: "Pljeskavica sa paradajzom i kačkavaljem.", desc_en: "Patty topped with tomato and cheese.", category: "Котлеты", name: "Гнездо с помидором", price: 770, desc: "Котлета со томатом и сыром.", weight: "4 шт · 500 г", ready: [], images: ["images/f_gnezdo_pomidor.webp", "images/f_gnezdo_pomidor_close.webp"] },
+  { id: 5, name_sr: "Gnezdo sa pečurkama", name_en: "Mushroom nest", desc_sr: "Pljeskavica sa pečurkama pod kačkavaljem.", desc_en: "Patty with mushrooms under a cheese crust.", category: "Котлеты", name: "Гнездо с грибами", price: 850, desc: "Котлета с грибами под сыром.", weight: "4 шт · 500 г", ready: ["images/ready_gnezdo_griby.webp"], images: ["images/f_gnezdo_griby.webp", "images/f_gnezdo_griby_close.webp"] },
+  { id: 6, name_sr: "Medići (za decu)", name_en: "Teddy bears (kids)", desc_sr: "Mini pljeskavice za decu.", desc_en: "Mini patties for kids.", category: "Котлеты", name: "Мишки (детские)", price: 550, desc: "Детские мини-котлетки.", weight: "", ready: ["images/ready_mishki.webp"], images: ["images/p6_1.webp"] },
+  { id: 7, name_sr: "Klasične pileće", name_en: "Classic chicken", desc_sr: "Pileće ćuftice.", desc_en: "Chicken meatballs.", category: "Фрикадельки", name: "Куриные классические", price: 700, desc: "Куриные фрикадельки.", weight: "500 г", ready: ["images/ready_frik_klass.webp"], images: ["images/f_frik_klass.webp"] },
+  { id: 8, name_sr: "Pileće sa povrćem", name_en: "Chicken & veggie", desc_sr: "Ćuftice sa povrćem.", desc_en: "Meatballs with vegetables.", category: "Фрикадельки", name: "Куриные с овощами", price: 800, desc: "Фрикадельки с овощами.", weight: "500 г", ready: ["images/ready_frikadelki.webp"], images: ["images/p8_2.webp"] },
+  { id: 9, name_sr: "Sir i šunka", name_en: "Cheese & ham", desc_sr: "Palačinke sa šunkom i sirom.", desc_en: "Crepes with ham and cheese.", category: "Блины", name: "Сыр + Ветчина", price: 1000, desc: "Блинчики с ветчиной и сыром.", weight: "8 шт · 720 г", ready: ["images/p9_1.webp"], images: ["images/f_bliny_trubochki_doska.webp", "images/f_bliny_trubochki_close.webp"] },
+  { id: 10, name_sr: "Žulijen", name_en: "Julienne", desc_sr: "Palačinke sa piletinom i pečurkama.", desc_en: "Crepes with chicken and mushrooms.", category: "Блины", name: "Жульен", price: 1000, desc: "Блинчики с курицей и грибами.", weight: "8 шт · 720 г", ready: ["images/p10_1.webp"], images: ["images/f_bliny_trubochki_doska.webp", "images/f_bliny_trubochki_close.webp"] },
+  { id: 11, name_sr: "Jabuka i cimet", name_en: "Apple & cinnamon", desc_sr: "Palačinke sa jabukom i cimetom.", desc_en: "Crepes with apple and cinnamon.", category: "Блины", name: "Яблоко + Корица", price: 850, desc: "Блины с яблоком и корицей.", weight: "8 шт · 720 г", ready: ["images/p11_1.webp"], images: ["images/f_bliny_konverty.webp"] },
+  { id: 12, name_sr: "Sveži sir", name_en: "Cottage cheese", desc_sr: "Palačinke sa svežim sirom.", desc_en: "Crepes with cottage cheese.", category: "Блины", name: "Творог", price: 850, desc: "Блинчики с творогом.", weight: "8 шт · 720 г", ready: ["images/p12_1.webp"], images: ["images/f_bliny_konverty.webp"] },
+  { id: 13, name_sr: "Bez nadeva (kom)", name_en: "Plain (each)", desc_sr: "Tanke palačinke (1 kom).", desc_en: "Thin crepes (1 pc).", category: "Блины", name: "БЕЗ начинки (шт)", price: 35, desc: "Тонкие блинчики (1 шт).", weight: "1 шт", ready: ["images/p13_1.webp"], images: ["images/p13_2.webp"] },
+  { id: 14, name_sr: "Klasična", name_en: "Classic", desc_sr: "Zapečena poslastica od svežeg sira.", desc_en: "Baked cottage cheese dessert.", category: "Запеканка", name: "Творог Классич", price: 600, desc: "Творожная запеканка.", weight: "500 г", ready: ["images/ready_zapek_klass.webp"], images: [] },
+  { id: 15, name_sr: "Sa višnjama", name_en: "With sour cherries", desc_sr: "Poslastica od svežeg sira sa višnjama.", desc_en: "Cottage cheese bake with sour cherries.", category: "Запеканка", name: "Творог + Вишня", price: 650, desc: "Запеканка с вишней.", weight: "500 г", ready: ["images/ready_zapek_vishnya.webp"], images: ["images/p15_3.webp"] }
 ];
 const CFG = window.FF_CONFIG || {};
 const API_URL = CFG.API_URL || "";   // только из config.js: подмена через ?api= в ссылке закрыта
@@ -1085,7 +1076,7 @@ const Stats = (() => {
 document.addEventListener("visibilitychange", () => { const h = document.visibilityState === "hidden"; if (h) Stats.flush(); Stats.hidden(h); });
 window.addEventListener("pagehide", () => Stats.flush());
 // эмодзи категорий: если категории нет в списке — берётся 🍽 (или эмодзи в начале названия категории в таблице)
-const CAT_EMOJI = Object.assign({ "Котлеты": "🥩", "Фрикадельки": "🧆", "Блины": "🥞", "Запеканка": "🍰", "Пельмени": "🥟", "Вареники": "🥟", "Супы": "🍲", "Десерты": "🍰", "Наборы": "🎁" }, CFG.CAT_EMOJI || {});
+const CAT_EMOJI = Object.assign({ "Котлеты": "🥩", "Фрикадельки": "🧆", "Блины": "🥞", "Запеканка": "🍰", "Пельмени": "🥟", "Вареники": "🥟", "Супы": "🍲", "Десерты": "🍰", "Наборы": "🎁", "Лазанья": "🍝" }, CFG.CAT_EMOJI || {});
 const catEmoji = c => CAT_EMOJI[c] || ((c.match(/^\p{Extended_Pictographic}/u) || [])[0]) || "🍽";
 const catLabel = c => trCat(c);
 let ZONES = [{ name: "Нови-Сад", fee: 350, free_from: 2000 }, { name: "Пригород", fee: 350 }];
@@ -1124,12 +1115,13 @@ function frozenIsDup(p){
 }
 const frozenFirst = p => !!p.frozen[0] && !(p.ready[0] && frozenIsDup(p));
 function slidesOf(p){
-  const ready = p.ready[0] ? [{ type: "img", src: imgUrl(p.ready[0]), cap: "cap_ready" }] : [];
-  const frozen = p.frozen[0] ? [{ type: "img", src: imgUrl(p.frozen[0]), cap: "cap_frozen" }] : [];
+  // все фото из колонок КАТАЛОГА (через запятую): заморозка — первое «на доске», дальше крупный план; файл с «_pack» — в упаковке
+  const ready = p.ready.map(f => ({ type: "img", src: imgUrl(f), cap: "cap_ready", grp: "ready" }));
+  const frozen = p.frozen.map((f, i) => ({ type: "img", src: imgUrl(f), cap: /_pack/i.test(f) ? "cap_pack" : i ? "cap_close" : "cap_frozen", grp: "frozen" }));
   return [
     ...(frozenFirst(p) ? [...frozen, ...ready] : [...ready, ...frozen]),
-    { type: "info", cap: "cap_info" },
-    ...(p.cook && COOK[p.cook] ? [{ type: "cook", cap: "cap_cook" }] : []),
+    { type: "info", cap: "cap_info", grp: "info" },
+    ...(p.cook && COOK[p.cook] ? [{ type: "cook", cap: "cap_cook", grp: "cook" }] : []),
   ];
 }
 const coverOf = p => (frozenFirst(p) ? p.frozen[0] : (p.ready[0] || p.frozen[0])) || "";
@@ -1221,6 +1213,8 @@ document.addEventListener("click", e => {
   if (inc){ changeQty(inc.dataset.inc, +1, inc); }
   else if (dec){ changeQty(dec.dataset.dec, -1); }
   else if (gal){ openGallery(+gal.dataset.gallery); }
+  else if (e.target.closest("[data-go-cart]")){ while (stack.length) closeTop(); $("cartBar").click(); }
+  else if (e.target.closest("[data-g-back]")){ closeTop(); }
 });
 
 function changeQty(id, d, fromEl){
@@ -1292,8 +1286,14 @@ function openGallery(id){
 }
 function renderBuy(){
   if (!gProd) return; const id = gProd.id, q = cart[id] || 0;
-  $("gBuy").innerHTML = q ? `<div class="stepper"><button data-dec="${id}" aria-label="−">−</button><b>${q}</b><button data-inc="${id}" aria-label="+">+</button></div>`
-    : `<button class="buy-btn" data-inc="${id}">＋ ${esc(t("to_cart"))} · ${fmt(gProd.price)} RSD</button>`;
+  const n = totalCount();
+  // положил → рядом сразу «Оформить» и «Продолжить выбор»; не положил, но корзина не пуста → ссылка на корзину
+  $("gBuy").innerHTML = q
+    ? `<div class="g-row"><div class="stepper"><button data-dec="${id}" aria-label="−">−</button><b>${q}</b><button data-inc="${id}" aria-label="+">+</button></div>
+       <button class="buy-btn" data-go-cart>🛒 ${esc(t("g_checkout"))} · ${fmt(goodsSum())} RSD</button></div>
+       <button class="g-link" data-g-back>← ${esc(t("g_back"))}</button>`
+    : `<button class="buy-btn" data-inc="${id}">＋ ${esc(t("to_cart"))} · ${fmt(gProd.price)} RSD</button>` +
+      (n ? `<button class="g-link" data-go-cart>🛒 ${t("g_incart", n, fmt(goodsSum()))}</button>` : "");
 }
 function infoHTML(p){
   const k = p.kbju;
@@ -1323,10 +1323,12 @@ function showSlide(dir){
     setTimeout(() => { apply(); el().style.transform = `translateX(${dir*30}px)`;
       requestAnimationFrame(() => { el().style.opacity = 1; el().style.transform = "none"; }); }, 120);
   } else { apply(); el().style.opacity = 1; el().style.transform = "none"; }
-  $("gDots").innerHTML = gSlides.map((x, i) => `<button class="${i === gIdx ? "on" : ""}" data-slide="${i}">${esc(t(TAB_OF[x.cap] || x.cap))}</button>`).join("");
-  Stats.tab(s.type === "img" ? s.cap : s.type);
+  // одна вкладка на группу (несколько фото заморозки — одна «❄️ Заморозка», внутри листаются стрелками)
+  $("gDots").innerHTML = gSlides.map((x, i) => i === gSlides.findIndex(y => y.grp === x.grp)
+    ? `<button class="${x.grp === s.grp ? "on" : ""}" data-slide="${i}">${esc(t(TAB_OF[x.grp]))}</button>` : "").join("");
+  Stats.tab(s.type === "img" ? (s.grp === "frozen" ? "cap_frozen" : s.cap) : s.type);
 }
-const TAB_OF = { cap_frozen: "tab_frozen", cap_ready: "tab_ready", cap_info: "tab_info", cap_cook: "tab_cook" };
+const TAB_OF = { frozen: "tab_frozen", ready: "tab_ready", info: "tab_info", cook: "tab_cook" };
 $("gDots").addEventListener("click", e => {
   const b = e.target.closest("[data-slide]"); if (!b) return;
   const i = +b.dataset.slide; if (i === gIdx) return;
@@ -1361,27 +1363,19 @@ function renderCheckout(){
   $("confirmBtn").textContent = SHOP_CLOSED ? t("closed_btn") : browserBlocked() ? t("tg_only") : `${t("confirm")} · ${fmt(g + f)} RSD`;
   $("confirmBtn").classList.toggle("off", SHOP_CLOSED);
   $("zoneField").style.display = $("f-address").style.display = state.type === "Доставка" ? "" : "none";
-  $("pickupField").style.display = state.type === "Самовывоз" ? "" : "none";
 }
 $("cartBar").addEventListener("click", () => { haptic.tap(); refreshDayChips(); renderCheckout(); openLayer("checkout"); Stats.checkout(); });
 function bindSeg(id, key){
   $(id).addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
     state[key] = b.dataset.val; [...$(id).children].forEach(x => x.classList.toggle("on", x === b)); haptic.soft(); renderCheckout(); });
 }
-bindSeg("segType", "type"); bindSeg("segZone", "zone");
-$("mapBtn").addEventListener("click", () => { haptic.tap(); if (inTelegram) tg.openLink(PICKUP.map); else window.open(PICKUP.map, "_blank"); });
+bindSeg("segZone", "zone");
 function renderZoneButtons(){
   $("segZone").innerHTML = ZONES.map(z => `<button data-val="${esc(z.name)}" class="${z.name === state.zone ? "on" : ""}">${esc(trZone(z.name))}<small>${zoneFee(z, goodsSum()) ? fmt(z.fee) + " RSD" : esc(t("free"))}${z.free_from && goodsSum() < z.free_from ? " · " + esc(t("free_from", fmt(z.free_from))) : ""}</small></button>`).join("");
 }
 function renderZonesAndPickup(){
   if (!ZONES.find(z => z.name === state.zone)) state.zone = ZONES[0].name;
-  renderZoneButtons();
-  $("pickupTitle").textContent = "📍 " + (LANG === "ru" ? PICKUP.title : t("pickup_title"));
-  $("pickupAddr").textContent = PICKUP.address;
-  $("pickupNote").textContent = LANG === "ru" ? (PICKUP.note || "") : t("pickup_note");
-  const q = PICKUP.lat ? `${PICKUP.lat},${PICKUP.lng}` : encodeURIComponent(PICKUP.address);
-  const src = `https://www.google.com/maps?q=${q}&z=17&output=embed`;
-  if ($("pickupMap").getAttribute("src") !== src) $("pickupMap").setAttribute("src", src);
+  renderZoneButtons();   // самовывоза нет (убран 22.12) — только доставка
 }
 // дни доставки (лист НАСТРОЙКИ в витринной таблице): days — номера дней недели (0 вс … 6 сб), пусто — каждый день;
 // cutoff — до какого часа принимаем заказ на сегодня
