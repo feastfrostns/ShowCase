@@ -1094,7 +1094,7 @@ const COOK_RULES = [
 function withCook(p){
   const text = `${p.name} ${p.category}`;
   const rule = COOK_RULES.find(([re]) => re.test(text));
-  let ready = (p.ready || []).filter(Boolean), frozen = (p.images || []).filter(f => !/^cook_/.test(f));
+  let ready = withClose((p.ready || []).filter(Boolean)), frozen = withClose((p.images || []).filter(f => !/^cook_/.test(f)));
   // Блин без начинки: на фото только пустые блины (остальные фото — с начинкой, вводят в заблуждение)
   if (/без\s*начинк/i.test(p.name)) { ready = ["p13_1.webp"]; frozen = []; }
   return { ...p, ready, frozen, cook: rule ? rule[1] : "", kbju: p.kbju || null, composition: p.composition || "" };
@@ -1127,7 +1127,25 @@ function slidesOf(p){
 const coverOf = p => (frozenFirst(p) ? p.frozen[0] : (p.ready[0] || p.frozen[0])) || "";
 let products = FALLBACK_PRODUCTS.map(withCook);
 const esc = v => String(v == null ? "" : v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const imgUrl = f => /^(https?:)?\/\//.test(f) || f.startsWith("images/") || f.startsWith("data:") ? f : "images/" + f;
+// images/manifest.json — список файлов в images и версия (меняется при каждом пуше фото → телефоны не держат старую картинку из кэша)
+var IMG_FILES = null, IMG_V = "";   // var: withCook зовётся раньше этой строки (запасной список)
+const imgManifest = fetch("images/manifest.json?t=" + Date.now()).then(r => r.ok ? r.json() : null)
+  .then(m => { if (m && m.files) { IMG_FILES = new Set(m.files); IMG_V = m.v || ""; } }).catch(() => {});
+const imgUrl = f => {
+  if (/^(https?:)?\/\//.test(f) || f.startsWith("data:")) return f;
+  const u = f.startsWith("images/") ? f : "images/" + f;
+  return IMG_V ? u + "?v=" + IMG_V : u;
+};
+// к каждому фото из каталога сам добавляем «крупный план», если в images лежит файл с тем же именем + _close
+function withClose(list){
+  const out = [];
+  list.forEach(f => {
+    if (!out.includes(f)) out.push(f);
+    const c = f.replace(/(\.[a-z0-9]+)$/i, "_close$1");
+    if (IMG_FILES && c !== f && IMG_FILES.has(c.replace(/^images\//, "")) && !list.includes(c) && !out.includes(c)) out.push(c);
+  });
+  return out;
+}
 
 const $ = id => document.getElementById(id);
 const byId = id => products.find(p => p.id === +id);
@@ -1716,6 +1734,7 @@ async function loadCatalog(){
   try {
     const res = await fetch(API_URL + (API_URL.includes("?") ? "&" : "?") + "t=" + Date.now());
     const data = await res.json();
+    await Promise.race([imgManifest, new Promise(r => setTimeout(r, 1500))]);   // список фото — чтобы подхватить крупные планы и версию
     if (applyCatalog(data)) { try { localStorage.setItem(CACHE_KEY, JSON.stringify(data)); } catch(e){} }
   } catch (e){ console.warn("catalog: используем запасной список", e); }
 }
