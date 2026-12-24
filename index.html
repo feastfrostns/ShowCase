@@ -66,8 +66,9 @@
   .logo-box canvas{position:absolute;pointer-events:none}
   .logo-fallback{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
   header{position:relative}
-  .langs{position:absolute;top:12px;right:12px;display:flex;padding:3px;border-radius:11px;background:rgba(22,25,31,.8);border:1px solid var(--line)}
-  .langs button{padding:5px 8px;border-radius:8px;font-size:11px;font-weight:800;letter-spacing:.04em;color:#8b909a}
+  .langs{position:absolute;top:8px;right:8px;display:flex;padding:2px;border-radius:9px;background:rgba(22,25,31,.8);border:1px solid var(--line)}
+  .langs button{position:relative;padding:4px 5px;border-radius:7px;font-size:10px;line-height:1.3;font-weight:800;letter-spacing:.02em;color:#8b909a}
+  .langs button::after{content:"";position:absolute;inset:-10px 0}   /* зона нажатия больше, чем сама кнопка */
   .langs button.on{background:var(--cheese);color:var(--cheese-ink)}
   .tagline{margin-top:6px;display:flex;align-items:center;gap:10px;
     font-family:var(--display);font-weight:600;font-size:10.5px;letter-spacing:.42em;color:#6d727c;text-transform:uppercase}
@@ -101,6 +102,7 @@
   .feed .sec-head{padding-top:18px}
   .feed .grid{padding-top:8px}
   .next-cat{display:block;margin:2px 14px 10px;width:calc(100% - 28px);padding:12px;border-radius:14px;border:1px dashed rgba(255,255,255,.18);background:transparent;color:var(--muted);font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+  .free-line{text-align:center;color:var(--cheese);font-size:13px;font-weight:700;line-height:1.4;margin:0 6px 8px;white-space:pre}
   .about-line{text-align:center;color:var(--muted);font-size:13px;line-height:1.4;margin:2px 18px 8px}
   .deliv-banner{white-space:pre-line}
   .g-buy{display:flex;justify-content:center;padding:6px 16px 0}
@@ -320,6 +322,7 @@
 
   <div class="closed-banner" id="closedBanner" hidden></div>
   <div class="about-line" id="aboutLine" data-i18n="about"></div>
+  <div class="free-line" id="freeLine" hidden></div>
   <div class="deliv-banner" id="delivBanner" hidden></div>
   <div class="cats-wrap"><nav class="cats" id="cats"></nav></div>
   <div class="sec-head"><h2 id="secTitle"></h2><span id="secCount"></span></div>
@@ -441,6 +444,7 @@ const I18N = {
     get_way: "Способ получения", delivery: "🚚 Доставка", pickup: "🏃 Самовывоз",
     where_pick: "Где забрать", open_maps: "Открыть в картах ↗", zone: "Зона доставки",
     date: "Дата получения", date_ph: "Выберите или впишите дату",
+    free_line: n => `🚚 Бесплатная доставка по Нови-Саду\nпри заказе от ${n} RSD`,
     today: "Сегодня", tomorrow: "Завтра", after: "Послезавтра", wd: ["вс","пн","вт","ср","чт","пт","сб"], date_pick: "Выберите день доставки", day_note: "Нужен другой день? Напишите в комментарии — постараемся подстроиться.", err_many: n => `Проверьте поля, отмеченные красным (${n})`, about: "Домашняя еда в заморозке — готовите дома за 15–25 минут", pay: "💵 Оплата наличными при получении", suburb_note: "Пригород: Петроварадин, Сремска-Каменица, Ветерник и всё, что примыкает к Нови-Саду", to_cart: "В корзину", g_checkout: "Оформить", g_back: "Добавить ещё что-нибудь", g_incart: (n, s) => `В корзине ${n} шт · ${s} RSD — <b>оформить →</b>`, next_cat: s => `Дальше: ${s} ↓`, err_empty: "Заполните это поле", deliv_fee: (f, n) => `Доставка ${f} RSD, от ${n} RSD — бесплатно`, deliv_days: s => `Доставка: ${s}`, deliv_next: s => `ближайшая — ${s}`, err_day: "Выберите день доставки", promo_banner: n => `Скидка ${n}% на первый заказ`, promo_checkout: n => `Первый заказ у нас? Скидка ${n}% — посчитаем при подтверждении`, err_bad_day: "В этот день мы не возим — выберите другой день или напишите в комментарии",
     time: "Время", time_ph: "Выберите или впишите время",
     name: "Имя", name_ph: "Как обращаться", nick: "Ник в Telegram", phone: "Телефон", phone_note: "Сербский — с 06…, другой страны — с «+» и кодом",
@@ -476,6 +480,7 @@ const I18N = {
     get_way: "Način preuzimanja", delivery: "🚚 Dostava", pickup: "🏃 Lično preuzimanje",
     where_pick: "Gde preuzeti", open_maps: "Otvori u mapama ↗", zone: "Zona dostave",
     date: "Datum", date_ph: "Izaberite ili upišite datum",
+    free_line: n => `🚚 Besplatna dostava u Novom Sadu\nza porudžbine od ${n} RSD`,
     today: "Danas", tomorrow: "Sutra", after: "Prekosutra", wd: ["ned","pon","uto","sre","čet","pet","sub"], date_pick: "Izaberite dan dostave", day_note: "Treba vam drugi dan? Napišite u komentaru — potrudićemo se da se prilagodimo.", err_many: n => `Proverite polja označena crvenom (${n})`, about: "Domaća smrznuta jela — spremate ih kod kuće za 15–25 minuta", pay: "💵 Plaćanje gotovinom pri preuzimanju", suburb_note: "Prigradska zona: Petrovaradin, Sremska Kamenica, Veternik i sva naselja uz Novi Sad", to_cart: "U korpu", g_checkout: "Poruči", g_back: "Dodaj još nešto", g_incart: (n, s) => `U korpi ${n} kom · ${s} RSD — <b>poruči →</b>`, next_cat: s => `Dalje: ${s} ↓`, err_empty: "Popunite ovo polje", deliv_fee: (f, n) => `Dostava ${f} RSD, od ${n} RSD — besplatno`, deliv_days: s => `Dostava: ${s}`, deliv_next: s => `najbliža — ${s}`, err_day: "Izaberite dan dostave", promo_banner: n => `Popust ${n}% na prvu porudžbinu`, promo_checkout: n => `Prva porudžbina kod nas? Popust ${n}% — obračunaćemo pri potvrdi`, err_bad_day: "Tog dana ne dostavljamo — izaberite drugi dan ili napišite u komentaru",
     time: "Vreme", time_ph: "Izaberite ili upišite vreme",
     name: "Ime", name_ph: "Kako da vam se obraćamo", nick: "Telegram nalog", phone: "Telefon", phone_note: "Srpski broj — 06…, strani — sa „+“ i pozivnim brojem",
@@ -508,6 +513,7 @@ const I18N = {
     pcs: "kom", gram: "g",
   },
   en: {
+    free_line: n => `🚚 Free delivery in Novi Sad\non orders from ${n} RSD`,
     err_many: n => `Please check the fields marked in red (${n})`, about: "Homemade frozen meals — cook at home in 15–25 minutes", pay: "💵 Cash payment on delivery", suburb_note: "Suburbs: Petrovaradin, Sremska Kamenica, Veternik and areas adjoining Novi Sad", to_cart: "Add to cart", g_checkout: "Checkout", g_back: "Add something else", g_incart: (n, s) => `${n} in cart · ${s} RSD — <b>checkout →</b>`, next_cat: s => `Next: ${s} ↓`, err_empty: "Please fill this in", deliv_fee: (f, n) => `Delivery ${f} RSD, free from ${n} RSD`,
     order: "Checkout", order_sub: "pre-order", checkout: "🚀 Pre-order",
     get_way: "How to get it", delivery: "🚚 Delivery", pickup: "🏃 Pickup",
@@ -1394,7 +1400,12 @@ bindSeg("segZone", "zone");
 function renderZoneButtons(){
   $("segZone").innerHTML = ZONES.map(z => `<button data-val="${esc(z.name)}" class="${z.name === state.zone ? "on" : ""}">${esc(trZone(z.name))}<small>${zoneFee(z, goodsSum()) ? fmt(z.fee) + " RSD" : esc(t("free"))}${z.free_from && goodsSum() < z.free_from ? " · " + esc(t("free_from", fmt(z.free_from))) : ""}</small></button>`).join("");
 }
+function renderFreeLine(){   // условие бесплатной доставки под слоганом; сумма — из настроек зоны
+  const z = ZONES[0], el = $("freeLine"), on = !!(z && z.free_from);
+  el.hidden = !on; el.textContent = on ? t("free_line", fmt(z.free_from)) : "";
+}
 function renderZonesAndPickup(){
+  renderFreeLine();
   if (!ZONES.find(z => z.name === state.zone)) state.zone = ZONES[0].name;
   renderZoneButtons();   // самовывоза нет (убран 22.12) — только доставка
 }
