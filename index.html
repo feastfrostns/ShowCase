@@ -509,7 +509,7 @@ const I18N = {
     order_ok: id => `🧾 Porudžbina ${id} je poslata! Odgovorićemo u četu sa botom`, demo_ok: "🔥 Porudžbina poslata! (demo)",
     pickup_title: "Pored kafića Freeshka", pickup_note: "Nismo ni na koji način povezani sa kafićem — samo je zgodno mesto za susret.",
     zones: { "Нови-Сад": "Novi Sad", "Пригород": "Okolina" },
-    cats: { "Котлеты": "Pljeskavice", "Фрикадельки": "Ćuftice", "Блины": "Palačinke", "Запеканка": "Poslastice od sira", "Лазанья": "Lazanja" },
+    cats: { "Котлеты": "Kotleti", "Фрикадельки": "Ćuftice", "Блины": "Palačinke", "Запеканка": "Poslastice od sira", "Лазанья": "Lazanja" },
     pcs: "kom", gram: "g",
   },
   en: {
@@ -571,11 +571,11 @@ const trCat = c => { const m = (t("cats") || {}); const base = c.replace(/^\p{Ex
 /* ---- «Как приготовить» — текстом, на трёх языках ---- */
 const COOK = {
   kotlety: {
-    title: { ru: "Котлеты", sr: "Pljeskavice", en: "Patties" },
+    title: { ru: "Котлеты", sr: "Kotleti", en: "Patties" },
     chips: [["pan", { ru: "Сковорода", sr: "Tiganj", en: "Pan" }], ["timer", { ru: "20–25 мин", sr: "20–25 min", en: "20–25 min" }], ["snow", { ru: "Не размораживать", sr: "Bez odmrzavanja", en: "Cook from frozen" }]],
     blocks: [{ steps: {
       ru: ["Разогрейте сковороду с небольшим количеством растительного масла.", "Выложите котлеты без размораживания и обжарьте на среднем огне по 3–4 минуты с каждой стороны.", "Добавьте 2–3 ст. ложки воды, убавьте огонь и накройте крышкой.", "Готовьте ещё 12–15 минут, перевернув один раз."],
-      sr: ["Zagrejte tiganj sa malo ulja.", "Stavite zamrznute pljeskavice, bez odmrzavanja, i pržite na srednjoj temperaturi po 3–4 minuta sa svake strane.", "Dodajte 2–3 kašike vode, smanjite temperaturu i poklopite.", "Pripremajte još 12–15 minuta, uz jedno okretanje."],
+      sr: ["Zagrejte tiganj sa malo ulja.", "Stavite zamrznute kotlete, bez odmrzavanja, i pržite na srednjoj temperaturi po 3–4 minuta sa svake strane.", "Dodajte 2–3 kašike vode, smanjite temperaturu i poklopite.", "Pripremajte još 12–15 minuta, uz jedno okretanje."],
       en: ["Heat a pan with a little vegetable oil.", "Add the patties straight from frozen and fry over medium heat for 3–4 minutes per side.", "Add 2–3 tablespoons of water, lower the heat and cover.", "Cook for another 12–15 minutes, turning once."] } }],
     tip: { ru: "Подавайте с любимым гарниром или свежими овощами.", sr: "Poslužite uz omiljeni prilog ili sveže povrće.", en: "Serve with your favourite side or fresh vegetables." },
   },
@@ -1019,12 +1019,12 @@ const Floaters = (() => {
    ============================================================ */
 // Запасной каталог: показывается, пока грузится таблица, или если она недоступна
 const FALLBACK_PRODUCTS = [
-  { id: 1, name_sr: "Pileće sa povrćem", name_en: "Chicken & veggie", desc_sr: "Sočne pileće pljeskavice sa svežim povrćem.", desc_en: "Juicy chicken patties with fresh vegetables.", category: "Котлеты", name: "Куриные с овощами", price: 650, desc: "Сочные куриные котлеты со свежими овощами.", weight: "6 шт · 480 г", ready: [], images: ["images/p1_1.webp"] },
-  { id: 2, name_sr: "Klasične pileće", name_en: "Classic chicken", desc_sr: "Nežne pileće pljeskavice po klasičnom receptu.", desc_en: "Tender chicken patties, classic recipe.", category: "Котлеты", name: "Куриные классические", price: 650, desc: "Нежные куриные котлеты по классическому рецепту.", weight: "6 шт · 480 г", ready: [], images: ["images/f_kotl_klass_doska.webp", "images/f_kotl_klass_close.webp"] },
-  { id: 3, name_sr: "Gnezdo sa ananasom", name_en: "Pineapple nest", desc_sr: "Sočna pljeskavica sa ananasom i kačkavaljem.", desc_en: "Juicy patty topped with pineapple and cheese.", category: "Котлеты", name: "Гнездо с ананасом", price: 770, desc: "Сочная котлета под ананасом и сыром.", weight: "4 шт · 500 г", ready: [], images: ["images/p3_2.webp"] },
-  { id: 4, name_sr: "Gnezdo sa paradajzom", name_en: "Tomato nest", desc_sr: "Pljeskavica sa paradajzom i kačkavaljem.", desc_en: "Patty topped with tomato and cheese.", category: "Котлеты", name: "Гнездо с помидором", price: 770, desc: "Котлета со томатом и сыром.", weight: "4 шт · 500 г", ready: [], images: ["images/f_gnezdo_pomidor.webp", "images/f_gnezdo_pomidor_close.webp"] },
-  { id: 5, name_sr: "Gnezdo sa pečurkama", name_en: "Mushroom nest", desc_sr: "Pljeskavica sa pečurkama pod kačkavaljem.", desc_en: "Patty with mushrooms under a cheese crust.", category: "Котлеты", name: "Гнездо с грибами", price: 850, desc: "Котлета с грибами под сыром.", weight: "4 шт · 500 г", ready: ["images/ready_gnezdo_griby.webp"], images: ["images/f_gnezdo_griby.webp", "images/f_gnezdo_griby_close.webp"] },
-  { id: 6, name_sr: "Medići (za decu)", name_en: "Teddy bears (kids)", desc_sr: "Mini pljeskavice za decu.", desc_en: "Mini patties for kids.", category: "Котлеты", name: "Мишки (детские)", price: 550, desc: "Детские мини-котлетки.", weight: "", ready: ["images/ready_mishki.webp"], images: ["images/p6_1.webp"] },
+  { id: 1, name_sr: "Pileće sa povrćem", name_en: "Chicken & veggie", desc_sr: "Sočni pileći kotleti sa svežim povrćem.", desc_en: "Juicy chicken patties with fresh vegetables.", category: "Котлеты", name: "Куриные с овощами", price: 650, desc: "Сочные куриные котлеты со свежими овощами.", weight: "6 шт · 480 г", ready: [], images: ["images/p1_1.webp"] },
+  { id: 2, name_sr: "Klasične pileće", name_en: "Classic chicken", desc_sr: "Nežni pileći kotleti po klasičnom receptu.", desc_en: "Tender chicken patties, classic recipe.", category: "Котлеты", name: "Куриные классические", price: 650, desc: "Нежные куриные котлеты по классическому рецепту.", weight: "6 шт · 480 г", ready: [], images: ["images/f_kotl_klass_doska.webp", "images/f_kotl_klass_close.webp"] },
+  { id: 3, name_sr: "Gnezdo sa ananasom", name_en: "Pineapple nest", desc_sr: "Sočan kotlet sa ananasom i kačkavaljem.", desc_en: "Juicy patty topped with pineapple and cheese.", category: "Котлеты", name: "Гнездо с ананасом", price: 770, desc: "Сочная котлета под ананасом и сыром.", weight: "4 шт · 500 г", ready: [], images: ["images/p3_2.webp"] },
+  { id: 4, name_sr: "Gnezdo sa paradajzom", name_en: "Tomato nest", desc_sr: "Kotlet sa paradajzom i kačkavaljem.", desc_en: "Patty topped with tomato and cheese.", category: "Котлеты", name: "Гнездо с помидором", price: 770, desc: "Котлета со томатом и сыром.", weight: "4 шт · 500 г", ready: [], images: ["images/f_gnezdo_pomidor.webp", "images/f_gnezdo_pomidor_close.webp"] },
+  { id: 5, name_sr: "Gnezdo sa pečurkama", name_en: "Mushroom nest", desc_sr: "Kotlet sa pečurkama pod kačkavaljem.", desc_en: "Patty with mushrooms under a cheese crust.", category: "Котлеты", name: "Гнездо с грибами", price: 850, desc: "Котлета с грибами под сыром.", weight: "4 шт · 500 г", ready: ["images/ready_gnezdo_griby.webp"], images: ["images/f_gnezdo_griby.webp", "images/f_gnezdo_griby_close.webp"] },
+  { id: 6, name_sr: "Medići (za decu)", name_en: "Teddy bears (kids)", desc_sr: "Mini kotleti za decu.", desc_en: "Mini patties for kids.", category: "Котлеты", name: "Мишки (детские)", price: 550, desc: "Детские мини-котлетки.", weight: "", ready: ["images/ready_mishki.webp"], images: ["images/p6_1.webp"] },
   { id: 7, name_sr: "Klasične pileće", name_en: "Classic chicken", desc_sr: "Pileće ćuftice.", desc_en: "Chicken meatballs.", category: "Фрикадельки", name: "Куриные классические", price: 700, desc: "Куриные фрикадельки.", weight: "500 г", ready: ["images/ready_frik_klass.webp"], images: ["images/f_frik_klass.webp"] },
   { id: 8, name_sr: "Pileće sa povrćem", name_en: "Chicken & veggie", desc_sr: "Ćuftice sa povrćem.", desc_en: "Meatballs with vegetables.", category: "Фрикадельки", name: "Куриные с овощами", price: 800, desc: "Фрикадельки с овощами.", weight: "500 г", ready: ["images/ready_frikadelki.webp"], images: ["images/p8_2.webp"] },
   { id: 9, name_sr: "Sir i šunka", name_en: "Cheese & ham", desc_sr: "Palačinke sa šunkom i sirom.", desc_en: "Crepes with ham and cheese.", category: "Блины", name: "Сыр + Ветчина", price: 1000, desc: "Блинчики с ветчиной и сыром.", weight: "8 шт · 720 г", ready: ["images/p9_1.webp"], images: ["images/f_bliny_trubochki_doska.webp", "images/f_bliny_trubochki_close.webp"] },
