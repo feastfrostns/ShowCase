@@ -209,6 +209,8 @@
   .closed-banner{margin:4px 0 12px;padding:12px 14px;border-radius:14px;background:rgba(229,72,77,.12);border:1px solid rgba(229,72,77,.45);font-weight:700;font-size:14px;line-height:1.4;text-align:center;white-space:pre-line}
   .btn-main.off{filter:grayscale(1);opacity:.6}
   .welcome{margin:-4px 0 12px;padding:9px 12px;border-radius:12px;background:rgba(255,200,80,.08);border:1px solid rgba(255,200,80,.25);font-size:13px;font-weight:600}
+  .phone-note{display:block;margin-top:5px;color:var(--muted);font-size:12px;font-weight:600;line-height:1.35}
+  .field.bad .phone-note{display:none}
   .field.bad input{border-color:var(--danger);animation:shake .35s}
   @keyframes shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
   .seg{display:flex;padding:4px;border-radius:14px;background:#0e1014;border:1px solid var(--line-2)}
@@ -370,7 +372,8 @@
     </div>
     <div class="field" id="f-phone">
       <label data-i18n="phone">Телефон</label>
-      <input id="client-phone" type="tel" placeholder="+381..." autocomplete="tel">
+      <input id="client-phone" type="tel" placeholder="062 123 4567" autocomplete="tel">
+      <small class="phone-note" data-i18n="phone_note">Сербский — с 06…, другой страны — с «+» и кодом</small>
     </div>
     <div class="field" id="f-address">
       <label data-i18n="address">Адрес доставки</label>
@@ -440,7 +443,7 @@ const I18N = {
     date: "Дата получения", date_ph: "Выберите или впишите дату",
     today: "Сегодня", tomorrow: "Завтра", after: "Послезавтра", wd: ["вс","пн","вт","ср","чт","пт","сб"], date_pick: "Выберите день доставки", day_note: "Нужен другой день? Напишите в комментарии — постараемся подстроиться.", err_many: n => `Проверьте поля, отмеченные красным (${n})`, about: "Домашняя еда в заморозке — готовите дома за 15–25 минут", pay: "💵 Оплата наличными при получении", suburb_note: "Пригород: Петроварадин, Сремска-Каменица, Ветерник и всё, что примыкает к Нови-Саду", to_cart: "В корзину", g_checkout: "Оформить", g_back: "Добавить ещё что-нибудь", g_incart: (n, s) => `В корзине ${n} шт · ${s} RSD — <b>оформить →</b>`, next_cat: s => `Дальше: ${s} ↓`, err_empty: "Заполните это поле", deliv_fee: (f, n) => `Доставка ${f} RSD, от ${n} RSD — бесплатно`, deliv_days: s => `Доставка: ${s}`, deliv_next: s => `ближайшая — ${s}`, err_day: "Выберите день доставки", promo_banner: n => `Скидка ${n}% на первый заказ`, promo_checkout: n => `Первый заказ у нас? Скидка ${n}% — посчитаем при подтверждении`, err_bad_day: "В этот день мы не возим — выберите другой день или напишите в комментарии",
     time: "Время", time_ph: "Выберите или впишите время",
-    name: "Имя", name_ph: "Как обращаться", nick: "Ник в Telegram", phone: "Телефон",
+    name: "Имя", name_ph: "Как обращаться", nick: "Ник в Telegram", phone: "Телефон", phone_note: "Сербский — с 06…, другой страны — с «+» и кодом",
     address: "Адрес доставки", address_ph: "Улица, дом, кв",
     notice: `<p>Спасибо, что заказываете у нас! 🙌</p><p>Мы проверим, всё ли есть в наличии, и если нужно — приготовим свежее.</p><p>Если какая-то позиция закончится или время придётся сдвинуть, мы с вами свяжемся.</p><p><b>Вкусно будет в любом случае!</b> 🔥</p>`,
     comment: "Комментарий к заказу", comment_ph: "Домофон, подъезд, пожелания, другой день — всё возможно 🚀",
@@ -475,7 +478,7 @@ const I18N = {
     date: "Datum", date_ph: "Izaberite ili upišite datum",
     today: "Danas", tomorrow: "Sutra", after: "Prekosutra", wd: ["ned","pon","uto","sre","čet","pet","sub"], date_pick: "Izaberite dan dostave", day_note: "Treba vam drugi dan? Napišite u komentaru — potrudićemo se da se prilagodimo.", err_many: n => `Proverite polja označena crvenom (${n})`, about: "Domaća smrznuta jela — spremate ih kod kuće za 15–25 minuta", pay: "💵 Plaćanje gotovinom pri preuzimanju", suburb_note: "Prigradska zona: Petrovaradin, Sremska Kamenica, Veternik i sva naselja uz Novi Sad", to_cart: "U korpu", g_checkout: "Poruči", g_back: "Dodaj još nešto", g_incart: (n, s) => `U korpi ${n} kom · ${s} RSD — <b>poruči →</b>`, next_cat: s => `Dalje: ${s} ↓`, err_empty: "Popunite ovo polje", deliv_fee: (f, n) => `Dostava ${f} RSD, od ${n} RSD — besplatno`, deliv_days: s => `Dostava: ${s}`, deliv_next: s => `najbliža — ${s}`, err_day: "Izaberite dan dostave", promo_banner: n => `Popust ${n}% na prvu porudžbinu`, promo_checkout: n => `Prva porudžbina kod nas? Popust ${n}% — obračunaćemo pri potvrdi`, err_bad_day: "Tog dana ne dostavljamo — izaberite drugi dan ili napišite u komentaru",
     time: "Vreme", time_ph: "Izaberite ili upišite vreme",
-    name: "Ime", name_ph: "Kako da vam se obraćamo", nick: "Telegram nalog", phone: "Telefon",
+    name: "Ime", name_ph: "Kako da vam se obraćamo", nick: "Telegram nalog", phone: "Telefon", phone_note: "Srpski broj — 06…, strani — sa „+“ i pozivnim brojem",
     address: "Adresa za dostavu", address_ph: "Ulica, broj, stan",
     notice: `<p>Hvala što naručujete kod nas! 🙌</p><p>Proverićemo da li je sve na stanju i, ako treba, pripremiti sveže.</p><p>Ako neki proizvod nestane ili moramo da pomerimo vreme, javićemo vam se.</p><p><b>Biće ukusno u svakom slučaju!</b> 🔥</p>`,
     comment: "Komentar uz porudžbinu", comment_ph: "Interfon, ulaz, želje, drugi dan — sve je moguće 🚀",
@@ -512,7 +515,7 @@ const I18N = {
     date: "Date", date_ph: "Pick or type a date",
     today: "Today", tomorrow: "Tomorrow", after: "Day after", wd: ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"], date_pick: "Pick a delivery day", day_note: "Need another day? Write it in the comment — we'll do our best to fit you in.", deliv_days: s => `Delivery: ${s}`, deliv_next: s => `next — ${s}`, err_day: "Please pick a delivery day", promo_banner: n => `${n}% off your first order`, promo_checkout: n => `First order with us? ${n}% off — applied when we confirm`, err_bad_day: "We don't deliver on that day — pick another day or write in the comment",
     time: "Time", time_ph: "Pick or type a time",
-    name: "Name", name_ph: "Your name", nick: "Telegram username", phone: "Phone",
+    name: "Name", name_ph: "Your name", nick: "Telegram username", phone: "Phone", phone_note: "Serbian: 06…, foreign: + and country code",
     address: "Delivery address", address_ph: "Street, building, apt",
     notice: `<p>Thanks for ordering with us! 🙌</p><p>We'll check that everything is in stock and cook fresh if needed.</p><p>If an item runs out or we need to shift the time, we'll get in touch.</p><p><b>It'll be delicious either way!</b> 🔥</p>`,
     comment: "Order comment", comment_ph: "Intercom, entrance, wishes, another day — anything is possible 🚀",
@@ -1523,6 +1526,7 @@ function normPhone(raw){
     if (d.startsWith("381")) {}
     else if (d.startsWith("0")) d = "381" + d.slice(1);
     else if (/^6\d{7,8}$/.test(d)) d = "381" + d;
+    else if (/^[78]9\d{9}$/.test(d)) d = "7" + d.slice(1);   // Россия без плюса: 8 9… / 7 9… → +7 9…
     else return "";
   }
   if (d.startsWith("381")){
