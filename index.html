@@ -1103,7 +1103,9 @@ const COOK_RULES = [
 function withCook(p){
   const text = `${p.name} ${p.category}`;
   const rule = COOK_RULES.find(([re]) => re.test(text));
-  let ready = withClose((p.ready || []).filter(Boolean)), frozen = withClose((p.images || []).filter(f => !/^cook_/.test(f)));
+  // скрытые фото: в КАТАЛОГЕ вписаны, на витрине не показываем (p15_3 — старая запеканка с вишней, убрана 24.12)
+  const hidden = f => /(^|\/)p15_3\.webp$/i.test(f);
+  let ready = withClose((p.ready || []).filter(f => f && !hidden(f))), frozen = withClose((p.images || []).filter(f => !/^cook_/.test(f) && !hidden(f)));
   // Блин без начинки: на фото только пустые блины (остальные фото — с начинкой, вводят в заблуждение)
   if (/без\s*начинк/i.test(p.name)) { ready = ["p13_1.webp"]; frozen = []; }
   return { ...p, ready, frozen, cook: rule ? rule[1] : "", kbju: p.kbju || null, composition: p.composition || "" };
