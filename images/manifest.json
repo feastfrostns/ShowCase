@@ -1,11 +1,12 @@
 {
-"v": "202612251322",
+"v": "202612252022",
 "files": [
 "f_bliny_konverty.webp",
 "f_bliny_trubochki.webp",
 "f_bliny_trubochki_close.webp",
 "f_bliny_trubochki_doska.webp",
 "f_frik_klass.webp",
+"f_frik_klass_close.webp",
 "f_gnezdo_griby.webp",
 "f_gnezdo_griby_close.webp",
 "f_gnezdo_pomidor.webp",
@@ -31,6 +32,7 @@
 "p6_1.webp",
 "p6_1_close.webp",
 "p8_2.webp",
+"p8_2_close.webp",
 "p9_1.webp",
 "ready_frik_klass.webp",
 "ready_frikadelki.webp",
