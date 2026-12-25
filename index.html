@@ -243,6 +243,10 @@
     font-weight:800;font-size:16px;box-shadow:0 10px 26px -10px rgba(255,170,30,.6)}
   .btn-main:active{transform:scale(.98)}
   .btn-main:disabled{opacity:.7}
+  .done-sheet{text-align:center}
+  .done-ico{font-size:52px;line-height:1;margin:14px 0 12px}
+  .done-sheet h3{font-size:22px;line-height:1.25;margin-bottom:10px;text-wrap:balance}
+  .done-sheet p{color:var(--muted);font-size:15.5px;line-height:1.5;margin:0 auto 20px;max-width:400px;white-space:pre-line}
   .btn-ghost{width:100%;padding:12px;margin-top:4px;color:var(--muted);font-weight:700;font-size:14px}
 
   /* ---------- галерея ---------- */
@@ -396,6 +400,17 @@
   </div>
 </div>
 
+<!-- заказ отправлен -->
+<div class="overlay" id="done">
+  <div class="sheet done-sheet" role="dialog" aria-labelledby="doneTitle">
+    <div class="done-ico" id="doneIco">✅</div>
+    <h3 id="doneTitle"></h3>
+    <p id="doneText"></p>
+    <button class="btn-main" id="doneChat"></button>
+    <button class="btn-ghost" data-close data-i18n="done_back">Вернуться в меню</button>
+  </div>
+</div>
+
 <!-- галерея -->
 <div class="gallery" id="gallery">
   <div class="g-top">
@@ -470,6 +485,10 @@ const I18N = {
     open_bot: "Откройте витрину в нашем Telegram-боте",
     cart_moved: "Корзина перенесена — проверьте и оформляйте",
     today_cutoff: h => `На сегодня принимаем заказы до ${h}:00 — выберите завтра или позже`,
+    done_title: id => `Заказ ${id} отправлен!`, done_back: "Вернуться в меню", done_chat: "💬 Посмотреть заказ в чате", done_start: "💬 Открыть чат с ботом",
+    done_day: "Сейчас проверим наличие и пришлём подтверждение в чат с ботом. Если что-то не так, свяжемся с вами.",
+    done_night: "Утром, с 8:00, проверим наличие и пришлём подтверждение в чат с ботом. Если что-то не так, свяжемся с вами.",
+    done_block: "Заказ мы получили, но бот не может вам написать.\nОткройте чат и нажмите «Старт» – тогда подтверждение придёт туда.",
     order_ok: id => `🧾 Заявка ${id} отправлена! Ответим в чате с ботом`, demo_ok: "🔥 Предзаказ отправлен! (демо)",
     pickup_title: "Рядом с кофейней Freeshka", pickup_note: "С кофейней мы никак не связаны — просто удобная точка встречи.",
     zones: { "Нови-Сад": "Нови-Сад", "Пригород": "Пригород" },
@@ -506,6 +525,10 @@ const I18N = {
     open_bot: "Otvorite prodavnicu u našem Telegram botu",
     cart_moved: "Korpa je prebačena — proverite i poručite",
     today_cutoff: h => `Za danas primamo porudžbine do ${h}:00 — izaberite sutra ili kasnije`,
+    done_title: id => `Porudžbina ${id} je poslata!`, done_back: "Nazad na meni", done_chat: "💬 Pogledaj porudžbinu u četu", done_start: "💬 Otvori čet sa botom",
+    done_day: "Sada ćemo proveriti stanje i poslati potvrdu u čet sa botom. Ako nešto nije u redu, javićemo vam se.",
+    done_night: "Ujutru, od 8:00, proverićemo stanje i poslati potvrdu u čet sa botom. Ako nešto nije u redu, javićemo vam se.",
+    done_block: "Primili smo porudžbinu, ali bot ne može da vam piše.\nOtvorite čet i pritisnite „Start“ – potvrda će stići tamo.",
     order_ok: id => `🧾 Porudžbina ${id} je poslata! Odgovorićemo u četu sa botom`, demo_ok: "🔥 Porudžbina poslata! (demo)",
     pickup_title: "Pored kafića Freeshka", pickup_note: "Nismo ni na koji način povezani sa kafićem — samo je zgodno mesto za susret.",
     zones: { "Нови-Сад": "Novi Sad", "Пригород": "Okolina" },
@@ -544,6 +567,10 @@ const I18N = {
     open_bot: "Open the shop in our Telegram bot",
     cart_moved: "Your cart is here — check it and order",
     today_cutoff: h => `Same-day orders close at ${h}:00 — please pick tomorrow or later`,
+    done_title: id => `Order ${id} sent!`, done_back: "Back to menu", done_chat: "💬 View order in chat", done_start: "💬 Open bot chat",
+    done_day: "We'll check stock now and send a confirmation to the bot chat. If anything is wrong, we'll contact you.",
+    done_night: "In the morning, from 8:00, we'll check stock and send a confirmation to the bot chat. If anything is wrong, we'll contact you.",
+    done_block: "We've got your order, but the bot can't message you.\nOpen the chat and press Start, and the confirmation will arrive there.",
     order_ok: id => `🧾 Order ${id} sent! We'll reply in the bot chat`, demo_ok: "🔥 Pre-order sent! (demo)",
     pickup_title: "Next to Freeshka café", pickup_note: "We're not affiliated with the café — it's just a handy meeting spot.",
     zones: { "Нови-Сад": "Novi Sad", "Пригород": "Suburbs" },
@@ -1304,6 +1331,27 @@ try { tg.BackButton.onClick(closeTop); } catch(e){}
 document.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", closeTop));
 $("checkout").addEventListener("click", e => { if (e.target.id === "checkout") closeTop(); });
 
+/* ---- экран «заказ отправлен»: висит, пока клиент сам не нажмёт ---- */
+let doneInfo = null;
+function renderDone(){
+  if (!doneInfo) return;
+  const h = +new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Belgrade", hour: "2-digit", hourCycle: "h23" }).format(doneInfo.at);
+  $("doneIco").textContent = doneInfo.canWrite ? "✅" : "⚠️";
+  $("doneTitle").textContent = t("done_title", doneInfo.id);
+  $("doneText").textContent = t(!doneInfo.canWrite ? "done_block" : h >= 8 && h < 20 ? "done_day" : "done_night");
+  $("doneChat").textContent = t(doneInfo.canWrite ? "done_chat" : "done_start");
+}
+function showDone(id, canWrite){ doneInfo = { id, canWrite, at: new Date() }; renderDone(); openLayer("done"); }
+$("doneChat").addEventListener("click", () => {
+  haptic.tap();
+  const url = String(CFG.BOT_URL || "").replace(/^(https:\/\/t\.me\/[^\/?#]+).*$/, "$1") + (doneInfo && !doneInfo.canWrite ? "?start=order" : "");   // чат с ботом; ?start= — внизу сразу кнопка «Старт»
+  if (!CFG.BOT_URL) return closeTop();
+  if (inTelegram && tg.openTelegramLink){
+    try { tg.openTelegramLink(url); } catch(e){ window.open(url, "_blank"); }
+    setTimeout(() => { try { tg.close(); } catch(e){} }, 400);   // новые версии Telegram сами витрину не закрывают
+  } else window.open(url, "_blank");
+});
+
 /* ---- галерея ---- */
 let gSlides = [], gIdx = 0, gProd = null;
 function openGallery(id){
@@ -1650,8 +1698,9 @@ $("confirmBtn").addEventListener("click", async () => {
   }
 
   // попросить у клиента разрешение, чтобы бот мог написать ему «заказ принят» (если витрину открыли по прямой ссылке)
+  let canWrite = true;
   if (inTelegram && tgUser && !tgUser.allows_write_to_pm && tg.requestWriteAccess){
-    await new Promise(res => { try { tg.requestWriteAccess(() => res()); } catch(e){ res(); } });
+    await new Promise(res => { try { tg.requestWriteAccess(ok => { canWrite = ok !== false; res(); }); } catch(e){ res(); } });
   }
   const btn = $("confirmBtn"), label = btn.textContent;
   sending = true; btn.disabled = true; btn.textContent = t("sending");
@@ -1665,9 +1714,9 @@ $("confirmBtn").addEventListener("click", async () => {
     haptic.ok(); closeTop(); clearCart();
     saveProfile({ name: orderData.name, phone: orderData.phone, address: orderData.address, zone: orderData.delivery_zone });
     $("client-comment").value = "";
-    toast(t("order_ok", r.order_id));
+    // notified — дошло ли сообщение бота (с версии скрипта 2512); старый скрипт поле не шлёт — смотрим на разрешение
+    showDone(r.order_id, typeof r.notified === "boolean" ? r.notified : canWrite);
     Stats.sent(r.order_id);
-    if (inTelegram) setTimeout(() => { try { tg.close(); } catch(e){} }, 3500);
   } catch (e){
     haptic.err();
     toast(e.code === "closed" ? "⛔ " + closedText() : "😕 " + (ERR_TEXT[e.code] || t("err_generic")));
