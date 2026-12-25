@@ -1,5 +1,5 @@
 {
-"v": "202612242230",
+"v": "202612251322",
 "files": [
 "f_bliny_konverty.webp",
 "f_bliny_trubochki.webp",
@@ -23,11 +23,13 @@
 "p1_1.webp",
 "p1_1_close.webp",
 "p3_2.webp",
+"p3_2_close.webp",
 "p4_2.webp",
 "p4_2_close.webp",
 "p5_2.webp",
 "p5_2_close.webp",
 "p6_1.webp",
+"p6_1_close.webp",
 "p8_2.webp",
 "p9_1.webp",
 "ready_frik_klass.webp",
@@ -36,6 +38,7 @@
 "ready_lazanya.webp",
 "ready_mishki.webp",
 "ready_zapek_klass.webp",
+"ready_zapek_klass_close.webp",
 "ready_zapek_vishnya.webp",
 "ready_zapek_vishnya_close.webp",
 "ready_zapek_vishnya_macro.webp"
