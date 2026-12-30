@@ -247,6 +247,12 @@
   .done-ico{font-size:52px;line-height:1;margin:14px 0 12px}
   .done-sheet h3{font-size:22px;line-height:1.25;margin-bottom:10px;text-wrap:balance}
   .done-sheet p{color:var(--muted);font-size:15.5px;line-height:1.5;margin:0 auto 20px;max-width:400px;white-space:pre-line}
+  .ask{margin:26px 14px 6px;padding-top:18px;border-top:1px solid var(--line);text-align:center}
+  .ask p{color:var(--muted);font-size:14px;font-weight:700;margin-bottom:10px}
+  .ask-row{display:flex;justify-content:center;gap:14px}
+  .ask-btn{width:52px;height:52px;display:grid;place-items:center;border-radius:50%;background:var(--surface-2);border:1px solid var(--line-2)}
+  .ask-btn:active{transform:scale(.94)}
+  .ask-btn svg{width:25px;height:25px;fill:none;stroke:var(--cheese);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
   .btn-ghost{width:100%;padding:12px;margin-top:4px;color:var(--muted);font-weight:700;font-size:14px}
 
   /* ---------- галерея ---------- */
@@ -331,6 +337,13 @@
   <div class="cats-wrap"><nav class="cats" id="cats"></nav></div>
   <div class="sec-head"><h2 id="secTitle"></h2><span id="secCount"></span></div>
   <main class="grid" id="grid"></main>
+  <footer class="ask">
+    <p data-i18n="ask">Есть вопрос? Напишите нам</p>
+    <div class="ask-row">
+      <a class="ask-btn" aria-label="Telegram" data-contact="tg" href="https://t.me/NS_feastfrost" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4 3 11l6 2.5M21 4l-3 16-9-6.500M21 4 9 13.500V20l3.500-3.500"/></svg></a>
+      <a class="ask-btn" aria-label="Instagram" data-contact="insta" href="https://www.instagram.com/feast.frost.ns/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="3.500" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17 7h.01"/></svg></a>
+    </div>
+  </footer>
 </div>
 
 <button class="cart-bar" id="cartBar" hidden>
@@ -462,7 +475,7 @@ const I18N = {
     free_line: n => `🚚 Бесплатная доставка по Нови-Саду\nпри заказе от ${n} RSD`,
     today: "Сегодня", tomorrow: "Завтра", after: "Послезавтра", wd: ["вс","пн","вт","ср","чт","пт","сб"], date_pick: "Выберите день доставки", day_note: "Нужен другой день? Напишите в комментарии — постараемся подстроиться.", err_many: n => `Проверьте поля, отмеченные красным (${n})`, about: "Домашняя еда в заморозке — готовите дома за 15–25 минут", pay: "💵 Оплата наличными при получении", suburb_note: "Пригород: Петроварадин, Сремска-Каменица, Ветерник и всё, что примыкает к Нови-Саду", to_cart: "В корзину", g_checkout: "Оформить", g_back: "Добавить ещё что-нибудь", g_incart: (n, s) => `В корзине ${n} шт · ${s} RSD — <b>оформить →</b>`, next_cat: s => `Дальше: ${s} ↓`, err_empty: "Заполните это поле", deliv_fee: (f, n) => `Доставка ${f} RSD, от ${n} RSD — бесплатно`, deliv_days: s => `Доставка: ${s}`, deliv_next: s => `ближайшая — ${s}`, err_day: "Выберите день доставки", promo_banner: n => `Скидка ${n}% на первый заказ`, promo_checkout: n => `Первый заказ у нас? Скидка ${n}% — посчитаем при подтверждении`, err_bad_day: "В этот день мы не возим — выберите другой день или напишите в комментарии",
     time: "Время", time_ph: "Выберите или впишите время",
-    name: "Имя", name_ph: "Как обращаться", nick: "Ник в Telegram", phone: "Телефон", phone_note: "Сербский — с 06…, другой страны — с «+» и кодом",
+    name: "Имя", name_ph: "Как обращаться", nick: "Ник в Telegram", phone: "Телефон", ask: "Есть вопрос? Напишите нам", phone_note: "Сербский — с 06…, другой страны — с «+» и кодом",
     address: "Адрес доставки", address_ph: "Улица, дом, кв",
     notice: `<p>Спасибо, что заказываете у нас! 🙌</p><p>Мы проверим, всё ли есть в наличии, и если нужно — приготовим свежее.</p><p>Если какая-то позиция закончится или время придётся сдвинуть, мы с вами свяжемся.</p><p><b>Вкусно будет в любом случае!</b> 🔥</p>`,
     comment: "Комментарий к заказу", comment_ph: "Домофон, подъезд, пожелания, другой день — всё возможно 🚀",
@@ -502,7 +515,7 @@ const I18N = {
     free_line: n => `🚚 Besplatna dostava u Novom Sadu\nza porudžbine od ${n} RSD`,
     today: "Danas", tomorrow: "Sutra", after: "Prekosutra", wd: ["ned","pon","uto","sre","čet","pet","sub"], date_pick: "Izaberite dan dostave", day_note: "Treba vam drugi dan? Napišite u komentaru — potrudićemo se da se prilagodimo.", err_many: n => `Proverite polja označena crvenom (${n})`, about: "Domaća smrznuta jela — spremate ih kod kuće za 15–25 minuta", pay: "💵 Plaćanje gotovinom pri preuzimanju", suburb_note: "Prigradska zona: Petrovaradin, Sremska Kamenica, Veternik i sva naselja uz Novi Sad", to_cart: "U korpu", g_checkout: "Poruči", g_back: "Dodaj još nešto", g_incart: (n, s) => `U korpi ${n} kom · ${s} RSD — <b>poruči →</b>`, next_cat: s => `Dalje: ${s} ↓`, err_empty: "Popunite ovo polje", deliv_fee: (f, n) => `Dostava ${f} RSD, od ${n} RSD — besplatno`, deliv_days: s => `Dostava: ${s}`, deliv_next: s => `najbliža — ${s}`, err_day: "Izaberite dan dostave", promo_banner: n => `Popust ${n}% na prvu porudžbinu`, promo_checkout: n => `Prva porudžbina kod nas? Popust ${n}% — obračunaćemo pri potvrdi`, err_bad_day: "Tog dana ne dostavljamo — izaberite drugi dan ili napišite u komentaru",
     time: "Vreme", time_ph: "Izaberite ili upišite vreme",
-    name: "Ime", name_ph: "Kako da vam se obraćamo", nick: "Telegram nalog", phone: "Telefon", phone_note: "Srpski broj — 06…, strani — sa „+“ i pozivnim brojem",
+    name: "Ime", name_ph: "Kako da vam se obraćamo", nick: "Telegram nalog", phone: "Telefon", ask: "Imate pitanje? Pišite nam", phone_note: "Srpski broj — 06…, strani — sa „+“ i pozivnim brojem",
     address: "Adresa za dostavu", address_ph: "Ulica, broj, stan",
     notice: `<p>Hvala što naručujete kod nas! 🙌</p><p>Proverićemo da li je sve na stanju i, ako treba, pripremiti sveže.</p><p>Ako neki proizvod nestane ili moramo da pomerimo vreme, javićemo vam se.</p><p><b>Biće ukusno u svakom slučaju!</b> 🔥</p>`,
     comment: "Komentar uz porudžbinu", comment_ph: "Interfon, ulaz, želje, drugi dan — sve je moguće 🚀",
@@ -544,7 +557,7 @@ const I18N = {
     date: "Date", date_ph: "Pick or type a date",
     today: "Today", tomorrow: "Tomorrow", after: "Day after", wd: ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"], date_pick: "Pick a delivery day", day_note: "Need another day? Write it in the comment — we'll do our best to fit you in.", deliv_days: s => `Delivery: ${s}`, deliv_next: s => `next — ${s}`, err_day: "Please pick a delivery day", promo_banner: n => `${n}% off your first order`, promo_checkout: n => `First order with us? ${n}% off — applied when we confirm`, err_bad_day: "We don't deliver on that day — pick another day or write in the comment",
     time: "Time", time_ph: "Pick or type a time",
-    name: "Name", name_ph: "Your name", nick: "Telegram username", phone: "Phone", phone_note: "Serbian: 06…, foreign: + and country code",
+    name: "Name", name_ph: "Your name", nick: "Telegram username", phone: "Phone", ask: "Any questions? Message us", phone_note: "Serbian: 06…, foreign: + and country code",
     address: "Delivery address", address_ph: "Street, building, apt",
     notice: `<p>Thanks for ordering with us! 🙌</p><p>We'll check that everything is in stock and cook fresh if needed.</p><p>If an item runs out or we need to shift the time, we'll get in touch.</p><p><b>It'll be delicious either way!</b> 🔥</p>`,
     comment: "Order comment", comment_ph: "Intercom, entrance, wishes, another day — anything is possible 🚀",
@@ -1351,6 +1364,14 @@ $("doneChat").addEventListener("click", () => {
     setTimeout(() => { try { tg.close(); } catch(e){} }, 400);   // новые версии Telegram сами витрину не закрывают
   } else window.open(url, "_blank");
 });
+
+/* ---- контакты: в Telegram открываем его средствами, в браузере — обычная ссылка ---- */
+document.querySelectorAll("[data-contact]").forEach(a => a.addEventListener("click", e => {
+  haptic.tap();
+  const open = inTelegram && (a.dataset.contact === "tg" ? tg.openTelegramLink : tg.openLink);
+  if (!open) return;
+  try { open.call(tg, a.href); e.preventDefault(); } catch (err) {}
+}));
 
 /* ---- галерея ---- */
 let gSlides = [], gIdx = 0, gProd = null;
