@@ -81,10 +81,10 @@
     background:rgba(11,13,16,.72);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
     border-bottom:1px solid var(--line);padding-bottom:4px}
   /* категории переносятся на следующую строку, если не влезают — без горизонтальной прокрутки */
-  .cats{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;padding:10px 12px 6px}
+  .cats{display:flex;flex-wrap:wrap;justify-content:center;gap:5px clamp(2px,1vw,7px);padding:9px 6px 6px}
   .cat{position:relative;flex:none;display:flex;align-items:center;gap:7px;
-    padding:8px 13px;border-radius:999px;background:var(--surface-solid);border:1px solid var(--line);
-    font-weight:700;font-size:13.5px;color:#b9bdc5;transition:background .2s,color .2s,transform .2s}
+    padding:8px clamp(5px,1.55vw,13px);border-radius:999px;background:var(--surface-solid);border:1px solid var(--line);
+    font-weight:700;font-size:clamp(10.5px,2.98vw,13.5px);color:#b9bdc5;transition:background .2s,color .2s,transform .2s}
   .cat .em{font-size:16px;line-height:1}
   .cat.active{background:var(--cheese);color:var(--cheese-ink);border-color:transparent;
     box-shadow:0 6px 22px -6px rgba(255,200,58,.55);animation:catPop .35s cubic-bezier(.3,1.6,.5,1)}
@@ -103,7 +103,8 @@
   .feed .grid{padding-top:8px}
   .next-cat{display:block;margin:2px 14px 10px;width:calc(100% - 28px);padding:12px;border-radius:14px;border:1px dashed rgba(255,255,255,.18);background:transparent;color:var(--muted);font:inherit;font-weight:700;font-size:14px;cursor:pointer}
   .free-line{text-align:center;color:var(--cheese);font-size:13px;font-weight:700;line-height:1.4;margin:0 6px 8px;white-space:pre}
-  .about-line{text-align:center;color:var(--muted);font-size:13px;line-height:1.4;margin:2px 18px 8px}
+  .hero{font-family:var(--display);font-weight:800;font-size:22px;line-height:1.2;text-align:center;margin:10px 16px 6px;text-wrap:balance}
+  .about-line{text-align:center;color:#c3c7ce;font-size:13.5px;line-height:1.45;margin:2px 22px 10px;text-wrap:balance}
   .deliv-banner{white-space:pre-line}
   .g-buy{display:flex;justify-content:center;padding:6px 16px 0}
   .g-buy .buy-btn{width:100%;max-width:360px;padding:14px;border:0;border-radius:16px;background:var(--cheese);color:#1a1300;font:inherit;font-weight:800;font-size:16px;cursor:pointer}
@@ -127,7 +128,7 @@
     background:radial-gradient(circle at 50% 40%,#1d2129,#0f1114 70%)}
   .card-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .5s}
   .card-img:active img{transform:scale(1.04)}
-  .card-dots{position:absolute;right:8px;bottom:10px;display:flex;gap:4px;padding:4px 6px;border-radius:9px;background:rgba(0,0,0,.45)}
+  .card-dots{position:absolute;right:8px;top:8px;display:flex;gap:4px;padding:4px 6px;border-radius:9px;background:rgba(0,0,0,.45)}
   .card-dots i{width:5px;height:5px;border-radius:3px;background:rgba(255,255,255,.55)}
   .card-dots i.on{width:12px;background:var(--cheese)}
   .photo-badge{position:absolute;left:8px;bottom:8px;padding:4px 8px;border-radius:9px;
@@ -331,6 +332,7 @@
   </header>
 
   <div class="closed-banner" id="closedBanner" hidden></div>
+  <h1 class="hero" data-i18n="hero">Ужин уже готов. Почти.</h1>
   <div class="about-line" id="aboutLine" data-i18n="about"></div>
   <div class="free-line" id="freeLine" hidden></div>
   <div class="deliv-banner" id="delivBanner" hidden></div>
@@ -348,15 +350,15 @@
 
 <button class="cart-bar" id="cartBar" hidden>
   <span class="cart-ico">🛒<b id="cartCount">0</b></span>
-  <span class="cart-label"><span data-i18n="order">Оформить</span><small data-i18n="order_sub">предзаказ</small></span>
+  <span class="cart-label"><span data-i18n="order">Оформить</span><small data-i18n="order_sub">заказ</small></span>
   <span class="cart-sum" id="cartSum">0 RSD</span>
 </button>
 
 <!-- оформление -->
 <div class="overlay" id="checkout">
-  <div class="sheet" role="dialog" aria-label="Оформление предзаказа">
+  <div class="sheet" role="dialog" aria-label="Оформление заказа">
     <div class="grab"></div>
-    <h3 data-i18n="checkout">🚀 Оформление предзаказа</h3>
+    <h3 data-i18n="checkout">Оформление заказа</h3>
     <div class="lines" id="lines"></div>
     <div class="totals" id="totals"></div>
     <div class="pay-note" data-i18n="pay">💵 Оплата наличными при получении</div>
@@ -468,12 +470,12 @@ const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").match
    ============================================================ */
 const I18N = {
   ru: {
-    order: "Оформить", order_sub: "предзаказ", checkout: "🚀 Оформление предзаказа",
+    order: "Оформить", order_sub: "заказ", checkout: "Оформление заказа",
     get_way: "Способ получения", delivery: "🚚 Доставка", pickup: "🏃 Самовывоз",
     where_pick: "Где забрать", open_maps: "Открыть в картах ↗", zone: "Зона доставки",
     date: "Дата получения", date_ph: "Выберите или впишите дату",
     free_line: n => `🚚 Бесплатная доставка по Нови-Саду\nпри заказе от ${n} RSD`,
-    today: "Сегодня", tomorrow: "Завтра", after: "Послезавтра", wd: ["вс","пн","вт","ср","чт","пт","сб"], date_pick: "Выберите день доставки", day_note: "Нужен другой день? Напишите в комментарии — постараемся подстроиться.", err_many: n => `Проверьте поля, отмеченные красным (${n})`, about: "Домашняя еда в заморозке — готовите дома за 15–25 минут", pay: "💵 Оплата наличными при получении", suburb_note: "Пригород: Петроварадин, Сремска-Каменица, Ветерник и всё, что примыкает к Нови-Саду", to_cart: "В корзину", g_checkout: "Оформить", g_back: "Добавить ещё что-нибудь", g_incart: (n, s) => `В корзине ${n} шт · ${s} RSD — <b>оформить →</b>`, next_cat: s => `Дальше: ${s} ↓`, err_empty: "Заполните это поле", deliv_fee: (f, n) => `Доставка ${f} RSD, от ${n} RSD — бесплатно`, deliv_days: s => `Доставка: ${s}`, deliv_next: s => `ближайшая — ${s}`, err_day: "Выберите день доставки", promo_banner: n => `Скидка ${n}% на первый заказ`, promo_checkout: n => `Первый заказ у нас? Скидка ${n}% — посчитаем при подтверждении`, err_bad_day: "В этот день мы не возим — выберите другой день или напишите в комментарии",
+    today: "Сегодня", tomorrow: "Завтра", after: "Послезавтра", wd: ["вс","пн","вт","ср","чт","пт","сб"], date_pick: "Выберите день доставки", day_note: "Нужен другой день? Напишите в комментарии — постараемся подстроиться.", err_many: n => `Проверьте поля, отмеченные красным (${n})`, hero: "Ужин уже готов. Почти.", about: "Готовим руками, замораживаем, привозим. Вам остаётся пожарить или запечь, минут двадцать.", pay: "💵 Оплата наличными при получении", suburb_note: "Пригород: Петроварадин, Сремска-Каменица, Ветерник и всё, что примыкает к Нови-Саду", to_cart: "В корзину", g_checkout: "Оформить", g_back: "Добавить ещё что-нибудь", g_incart: (n, s) => `В корзине ${n} шт · ${s} RSD — <b>оформить →</b>`, next_cat: s => `Дальше: ${s} ↓`, err_empty: "Заполните это поле", deliv_fee: (f, n) => `Доставка ${f} RSD, от ${n} RSD — бесплатно`, deliv_days: s => `Доставка: ${s}`, deliv_next: s => `ближайшая — ${s}`, err_day: "Выберите день доставки", promo_banner: n => `Скидка ${n}% на первый заказ`, promo_checkout: n => `Первый заказ у нас? Скидка ${n}% — посчитаем при подтверждении`, err_bad_day: "В этот день мы не возим — выберите другой день или напишите в комментарии",
     time: "Время", time_ph: "Выберите или впишите время",
     name: "Имя", name_ph: "Как обращаться", nick: "Ник в Telegram", phone: "Телефон", ask: "Есть вопрос? Напишите нам", phone_note: "Сербский — с 06…, другой страны — с «+» и кодом",
     address: "Адрес доставки", address_ph: "Улица, дом, кв",
@@ -508,12 +510,12 @@ const I18N = {
     cats: {}, pcs: "шт", gram: "г",
   },
   sr: {
-    order: "Poruči", order_sub: "pre-porudžbina", checkout: "🚀 Pre-porudžbina",
+    order: "Poruči", order_sub: "porudžbinu", checkout: "Vaša porudžbina",
     get_way: "Način preuzimanja", delivery: "🚚 Dostava", pickup: "🏃 Lično preuzimanje",
     where_pick: "Gde preuzeti", open_maps: "Otvori u mapama ↗", zone: "Zona dostave",
     date: "Datum", date_ph: "Izaberite ili upišite datum",
     free_line: n => `🚚 Besplatna dostava u Novom Sadu\nza porudžbine od ${n} RSD`,
-    today: "Danas", tomorrow: "Sutra", after: "Prekosutra", wd: ["ned","pon","uto","sre","čet","pet","sub"], date_pick: "Izaberite dan dostave", day_note: "Treba vam drugi dan? Napišite u komentaru — potrudićemo se da se prilagodimo.", err_many: n => `Proverite polja označena crvenom (${n})`, about: "Domaća smrznuta jela — spremate ih kod kuće za 15–25 minuta", pay: "💵 Plaćanje gotovinom pri preuzimanju", suburb_note: "Prigradska zona: Petrovaradin, Sremska Kamenica, Veternik i sva naselja uz Novi Sad", to_cart: "U korpu", g_checkout: "Poruči", g_back: "Dodaj još nešto", g_incart: (n, s) => `U korpi ${n} kom · ${s} RSD — <b>poruči →</b>`, next_cat: s => `Dalje: ${s} ↓`, err_empty: "Popunite ovo polje", deliv_fee: (f, n) => `Dostava ${f} RSD, od ${n} RSD — besplatno`, deliv_days: s => `Dostava: ${s}`, deliv_next: s => `najbliža — ${s}`, err_day: "Izaberite dan dostave", promo_banner: n => `Popust ${n}% na prvu porudžbinu`, promo_checkout: n => `Prva porudžbina kod nas? Popust ${n}% — obračunaćemo pri potvrdi`, err_bad_day: "Tog dana ne dostavljamo — izaberite drugi dan ili napišite u komentaru",
+    today: "Danas", tomorrow: "Sutra", after: "Prekosutra", wd: ["ned","pon","uto","sre","čet","pet","sub"], date_pick: "Izaberite dan dostave", day_note: "Treba vam drugi dan? Napišite u komentaru — potrudićemo se da se prilagodimo.", err_many: n => `Proverite polja označena crvenom (${n})`, hero: "Večera je gotova. Skoro.", about: "Pripremamo ručno, zamrzavamo i dostavljamo. Vama ostaje samo da ispržite ili ispečete, dvadesetak minuta.", pay: "💵 Plaćanje gotovinom pri preuzimanju", suburb_note: "Prigradska zona: Petrovaradin, Sremska Kamenica, Veternik i sva naselja uz Novi Sad", to_cart: "U korpu", g_checkout: "Poruči", g_back: "Dodaj još nešto", g_incart: (n, s) => `U korpi ${n} kom · ${s} RSD — <b>poruči →</b>`, next_cat: s => `Dalje: ${s} ↓`, err_empty: "Popunite ovo polje", deliv_fee: (f, n) => `Dostava ${f} RSD, od ${n} RSD — besplatno`, deliv_days: s => `Dostava: ${s}`, deliv_next: s => `najbliža — ${s}`, err_day: "Izaberite dan dostave", promo_banner: n => `Popust ${n}% na prvu porudžbinu`, promo_checkout: n => `Prva porudžbina kod nas? Popust ${n}% — obračunaćemo pri potvrdi`, err_bad_day: "Tog dana ne dostavljamo — izaberite drugi dan ili napišite u komentaru",
     time: "Vreme", time_ph: "Izaberite ili upišite vreme",
     name: "Ime", name_ph: "Kako da vam se obraćamo", nick: "Telegram nalog", phone: "Telefon", ask: "Imate pitanje? Pišite nam", phone_note: "Srpski broj — 06…, strani — sa „+“ i pozivnim brojem",
     address: "Adresa za dostavu", address_ph: "Ulica, broj, stan",
@@ -550,8 +552,8 @@ const I18N = {
   },
   en: {
     free_line: n => `🚚 Free delivery in Novi Sad\non orders from ${n} RSD`,
-    err_many: n => `Please check the fields marked in red (${n})`, about: "Homemade frozen meals — cook at home in 15–25 minutes", pay: "💵 Cash payment on delivery", suburb_note: "Suburbs: Petrovaradin, Sremska Kamenica, Veternik and areas adjoining Novi Sad", to_cart: "Add to cart", g_checkout: "Checkout", g_back: "Add something else", g_incart: (n, s) => `${n} in cart · ${s} RSD — <b>checkout →</b>`, next_cat: s => `Next: ${s} ↓`, err_empty: "Please fill this in", deliv_fee: (f, n) => `Delivery ${f} RSD, free from ${n} RSD`,
-    order: "Checkout", order_sub: "pre-order", checkout: "🚀 Pre-order",
+    err_many: n => `Please check the fields marked in red (${n})`, hero: "Dinner is ready. Almost.", about: "We cook by hand, freeze and deliver. All you do is fry or bake, about twenty minutes.", pay: "💵 Cash payment on delivery", suburb_note: "Suburbs: Petrovaradin, Sremska Kamenica, Veternik and areas adjoining Novi Sad", to_cart: "Add to cart", g_checkout: "Checkout", g_back: "Add something else", g_incart: (n, s) => `${n} in cart · ${s} RSD — <b>checkout →</b>`, next_cat: s => `Next: ${s} ↓`, err_empty: "Please fill this in", deliv_fee: (f, n) => `Delivery ${f} RSD, free from ${n} RSD`,
+    order: "Checkout", order_sub: "your order", checkout: "Your order",
     get_way: "How to get it", delivery: "🚚 Delivery", pickup: "🏃 Pickup",
     where_pick: "Pickup point", open_maps: "Open in Maps ↗", zone: "Delivery zone",
     date: "Date", date_ph: "Pick or type a date",
@@ -587,7 +589,7 @@ const I18N = {
     order_ok: id => `🧾 Order ${id} sent! We'll reply in the bot chat`, demo_ok: "🔥 Pre-order sent! (demo)",
     pickup_title: "Next to Freeshka café", pickup_note: "We're not affiliated with the café — it's just a handy meeting spot.",
     zones: { "Нови-Сад": "Novi Sad", "Пригород": "Suburbs" },
-    cats: { "Котлеты": "Patties", "Фрикадельки": "Meatballs", "Блины": "Crepes", "Запеканка": "Cottage cheese bakes", "Лазанья": "Lasagne" },
+    cats: { "Котлеты": "Patties", "Фрикадельки": "Meatballs", "Блины": "Crepes", "Запеканка": "Curd bakes", "Лазанья": "Lasagne" },
     pcs: "pcs", gram: "g",
   },
 };
@@ -603,7 +605,15 @@ function detectLang(){
 let LANG = detectLang();
 const t = (k, ...a) => { const v = (I18N[LANG] && I18N[LANG][k] !== undefined) ? I18N[LANG][k] : I18N.ru[k]; return typeof v === "function" ? v(...a) : v; };
 // поле товара на текущем языке (name_sr, desc_en…), если перевода нет — русский
-const tr = (p, f) => (LANG !== "ru" && p[`${f}_${LANG}`]) || p[f] || "";
+const trRaw = (p, f) => (LANG !== "ru" && p[`${f}_${LANG}`]) || p[f] || "";
+// единый вид текстов из КАТАЛОГА: в названии нет точек («Запеканка. Классическая.» → «Запеканка классическая»), описание кончается точкой
+const tr = (p, f) => {
+  let s = String(trRaw(p, f)).trim();
+  if (f === "name") return s.replace(/\.\s*$/, "").replace(/\.\s+(\p{L})/gu, (_, a) => " " + a.toLowerCase());
+  if (f === "desc") s = s.replace(/\s*\b1\s*(шт|kom|pc)\.?$/i, "").replace(/\s+1 шт\.?$/, "");   // «1 шт.» и так есть на карточке
+  if (f === "desc") return s && !/[.!?…]$/.test(s) ? s + "." : s;
+  return s;
+};
 const trWeight = w => LANG === "ru" ? w : String(w || "").replace(/шт\.?/g, t("pcs")).replace(/(\d)\s*г(?![а-яё])/gi, `$1 ${t("gram")}`).replace(/кг/g, "kg");
 const trZone = z => (t("zones") || {})[z] || z;
 const trCat = c => { const m = (t("cats") || {}); const base = c.replace(/^\p{Extended_Pictographic}️?\s*/u, ""); return m[base] || m[base.charAt(0).toUpperCase() + base.slice(1).toLowerCase()] || base; };
@@ -1212,7 +1222,7 @@ function renderCats(){
   const cats = [...new Set(products.map(p => p.category))];
   $("cats").innerHTML = cats.map(c => {
     const n = products.filter(p => p.category === c).reduce((s, p) => s + (cart[p.id] || 0), 0);
-    return `<button class="cat ${c === currentCategory ? "active" : ""}" data-cat="${esc(c)}"><span class="em">${catEmoji(c)}</span>${esc(catLabel(c))}${n ? `<span class="badge">${n}</span>` : ""}</button>`;
+    return `<button class="cat ${c === currentCategory ? "active" : ""}" data-cat="${esc(c)}">${esc(catLabel(c))}${n ? `<span class="badge">${n}</span>` : ""}</button>`;
   }).join("");
 }
 function ctrlHTML(id){
@@ -1513,7 +1523,7 @@ function renderDayChips(){
   $("deliv-date").readOnly = fixed;
   $("deliv-date").placeholder = fixed ? t("date_pick") : t("date_ph");
   const list = [1,2,3,4,5,6,0].filter(i => DELIVERY.days.includes(i)).map(i => t("wd")[i]).join(", ");
-  $("dayNote").hidden = !fixed; $("dayNote").textContent = fixed ? "🚚 " + t("deliv_days", list) + ". " + t("day_note") : "";
+  $("dayNote").hidden = !fixed; $("dayNote").textContent = fixed ? t("day_note") : "";
   renderDelivBanner();
 }
 function renderDelivBanner(){
