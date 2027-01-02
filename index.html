@@ -135,9 +135,20 @@
   .card-dots,.photo-badge{pointer-events:none}
   .card-dots i{transition:width .2s,background .2s}
   .card-nav{display:none}
+  .mini-pane{position:absolute;inset:0;display:flex;flex-direction:column;gap:5px;padding:9px 11px 9px;background:linear-gradient(160deg,#20252e,#15181e);text-align:left}
+  .mini-pane b{font-size:12px;font-weight:800;color:var(--cheese);line-height:1.3;padding-right:56px}
+  .mini-pane .tx{flex:0 1 auto;min-height:0;font-size:11px;line-height:1.35;color:#d5d8de;font-weight:600;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4}
+  .mini-pane .al{flex:none;font-size:10.5px;line-height:1.3;color:var(--ice);font-weight:700}
+  .mini-pane .rw{display:flex;align-items:center;gap:6px;font-size:11.5px;line-height:1.25;font-weight:700;color:#eceef1}
+  .mini-pane .rw svg{flex:none;width:16px;height:16px;color:var(--cheese)}.mini-pane .rw.cold svg{color:var(--ice)}
+  .mini-pane .mo{margin-top:auto;font-size:11px;font-weight:700;color:var(--muted)}
+  .photo-badge:empty{display:none}
+  @media (max-width:345px){.mini-pane{padding:7px 9px;gap:3px}.mini-pane .tx{font-size:10.5px;-webkit-line-clamp:3}.mini-pane .al{font-size:10px}.mini-pane .mo{display:none}.mini-pane .rw{font-size:11px}}
+  @media (min-width:480px){.mini-pane{padding:12px 14px;gap:7px}.mini-pane b{font-size:14px}.mini-pane .tx{font-size:13px;-webkit-line-clamp:5}.mini-pane .al{font-size:12px}.mini-pane .rw{font-size:13.5px}}
   @media (hover:hover) and (pointer:fine){
     .card-nav{display:grid;place-items:center;position:absolute;top:50%;width:30px;height:30px;margin-top:-15px;border-radius:50%;background:rgba(8,10,12,.72);color:#fff;font-size:17px;line-height:1;opacity:0;transition:opacity .15s}
     .card-nav.prev{left:7px}.card-nav.next{right:7px}
+    .mini-pane{padding-left:44px;padding-right:44px}.mini-pane b{padding-right:20px}
     .card-img:hover .card-nav{opacity:1}.card-nav[hidden]{display:none}
   }
   .card-dots{position:absolute;right:8px;top:8px;display:flex;gap:4px;padding:4px 6px;border-radius:9px;background:rgba(0,0,0,.45)}
@@ -487,7 +498,7 @@ const I18N = {
     where_pick: "Где забрать", open_maps: "Открыть в картах ↗", zone: "Зона доставки",
     date: "Дата получения", date_ph: "Выберите или впишите дату",
     free_line: n => `🚚 Бесплатная доставка по Нови-Саду\nпри заказе от ${n} RSD`,
-    today: "Сегодня", tomorrow: "Завтра", after: "Послезавтра", wd: ["вс","пн","вт","ср","чт","пт","сб"], date_pick: "Выберите день доставки", day_note: "Нужен другой день? Напишите в комментарии — постараемся подстроиться.", err_many: n => `Проверьте поля, отмеченные красным (${n})`, hero: "Ужин уже готов. Почти.", about: "Готовим руками, замораживаем, привозим. Вам остаётся пожарить или запечь, минут двадцать.", pay: "💵 Оплата наличными при получении", suburb_note: "Пригород: Петроварадин, Сремска-Каменица, Ветерник и всё, что примыкает к Нови-Саду", to_cart: "В корзину", g_checkout: "Оформить", g_back: "Добавить ещё что-нибудь", g_incart: (n, s) => `В корзине ${n} шт · ${s} RSD — <b>оформить →</b>`, next_cat: s => `Дальше: ${s} ↓`, err_empty: "Заполните это поле", deliv_fee: (f, n) => `Доставка ${f} RSD, от ${n} RSD — бесплатно`, deliv_days: s => `Доставка: ${s}`, deliv_next: s => `ближайшая — ${s}`, err_day: "Выберите день доставки", promo_banner: n => `Скидка ${n}% на первый заказ`, promo_checkout: n => `Первый заказ у нас? Скидка ${n}% — посчитаем при подтверждении`, err_bad_day: "В этот день мы не возим — выберите другой день или напишите в комментарии",
+    today: "Сегодня", tomorrow: "Завтра", after: "Послезавтра", wd: ["вс","пн","вт","ср","чт","пт","сб"], date_pick: "Выберите день доставки", day_note: "Нужен другой день? Напишите в комментарии — постараемся подстроиться.", err_many: n => `Проверьте поля, отмеченные красным (${n})`, more: "Подробнее", hero: "Ужин уже готов. Почти.", about: "Готовим руками, замораживаем, привозим. Вам остаётся пожарить или запечь, минут двадцать.", pay: "💵 Оплата наличными при получении", suburb_note: "Пригород: Петроварадин, Сремска-Каменица, Ветерник и всё, что примыкает к Нови-Саду", to_cart: "В корзину", g_checkout: "Оформить", g_back: "Добавить ещё что-нибудь", g_incart: (n, s) => `В корзине ${n} шт · ${s} RSD — <b>оформить →</b>`, next_cat: s => `Дальше: ${s} ↓`, err_empty: "Заполните это поле", deliv_fee: (f, n) => `Доставка ${f} RSD, от ${n} RSD — бесплатно`, deliv_days: s => `Доставка: ${s}`, deliv_next: s => `ближайшая — ${s}`, err_day: "Выберите день доставки", promo_banner: n => `Скидка ${n}% на первый заказ`, promo_checkout: n => `Первый заказ у нас? Скидка ${n}% — посчитаем при подтверждении`, err_bad_day: "В этот день мы не возим — выберите другой день или напишите в комментарии",
     time: "Время", time_ph: "Выберите или впишите время",
     name: "Имя", name_ph: "Как обращаться", nick: "Ник в Telegram", phone: "Телефон", ask: "Есть вопрос? Напишите нам", phone_note: "Сербский — с 06…, другой страны — с «+» и кодом",
     address: "Адрес доставки", address_ph: "Улица, дом, кв",
@@ -527,7 +538,7 @@ const I18N = {
     where_pick: "Gde preuzeti", open_maps: "Otvori u mapama ↗", zone: "Zona dostave",
     date: "Datum", date_ph: "Izaberite ili upišite datum",
     free_line: n => `🚚 Besplatna dostava u Novom Sadu\nza porudžbine od ${n} RSD`,
-    today: "Danas", tomorrow: "Sutra", after: "Prekosutra", wd: ["ned","pon","uto","sre","čet","pet","sub"], date_pick: "Izaberite dan dostave", day_note: "Treba vam drugi dan? Napišite u komentaru — potrudićemo se da se prilagodimo.", err_many: n => `Proverite polja označena crvenom (${n})`, hero: "Večera je gotova. Skoro.", about: "Pripremamo ručno, zamrzavamo i dostavljamo. Vama ostaje samo da ispržite ili ispečete, dvadesetak minuta.", pay: "💵 Plaćanje gotovinom pri preuzimanju", suburb_note: "Prigradska zona: Petrovaradin, Sremska Kamenica, Veternik i sva naselja uz Novi Sad", to_cart: "U korpu", g_checkout: "Poruči", g_back: "Dodaj još nešto", g_incart: (n, s) => `U korpi ${n} kom · ${s} RSD — <b>poruči →</b>`, next_cat: s => `Dalje: ${s} ↓`, err_empty: "Popunite ovo polje", deliv_fee: (f, n) => `Dostava ${f} RSD, od ${n} RSD — besplatno`, deliv_days: s => `Dostava: ${s}`, deliv_next: s => `najbliža — ${s}`, err_day: "Izaberite dan dostave", promo_banner: n => `Popust ${n}% na prvu porudžbinu`, promo_checkout: n => `Prva porudžbina kod nas? Popust ${n}% — obračunaćemo pri potvrdi`, err_bad_day: "Tog dana ne dostavljamo — izaberite drugi dan ili napišite u komentaru",
+    today: "Danas", tomorrow: "Sutra", after: "Prekosutra", wd: ["ned","pon","uto","sre","čet","pet","sub"], date_pick: "Izaberite dan dostave", day_note: "Treba vam drugi dan? Napišite u komentaru — potrudićemo se da se prilagodimo.", err_many: n => `Proverite polja označena crvenom (${n})`, more: "Detaljnije", hero: "Večera je gotova. Skoro.", about: "Pripremamo ručno, zamrzavamo i dostavljamo. Vama ostaje samo da ispržite ili ispečete, dvadesetak minuta.", pay: "💵 Plaćanje gotovinom pri preuzimanju", suburb_note: "Prigradska zona: Petrovaradin, Sremska Kamenica, Veternik i sva naselja uz Novi Sad", to_cart: "U korpu", g_checkout: "Poruči", g_back: "Dodaj još nešto", g_incart: (n, s) => `U korpi ${n} kom · ${s} RSD — <b>poruči →</b>`, next_cat: s => `Dalje: ${s} ↓`, err_empty: "Popunite ovo polje", deliv_fee: (f, n) => `Dostava ${f} RSD, od ${n} RSD — besplatno`, deliv_days: s => `Dostava: ${s}`, deliv_next: s => `najbliža — ${s}`, err_day: "Izaberite dan dostave", promo_banner: n => `Popust ${n}% na prvu porudžbinu`, promo_checkout: n => `Prva porudžbina kod nas? Popust ${n}% — obračunaćemo pri potvrdi`, err_bad_day: "Tog dana ne dostavljamo — izaberite drugi dan ili napišite u komentaru",
     time: "Vreme", time_ph: "Izaberite ili upišite vreme",
     name: "Ime", name_ph: "Kako da vam se obraćamo", nick: "Telegram nalog", phone: "Telefon", ask: "Imate pitanje? Pišite nam", phone_note: "Srpski broj — 06…, strani — sa „+“ i pozivnim brojem",
     address: "Adresa za dostavu", address_ph: "Ulica, broj, stan",
@@ -564,7 +575,7 @@ const I18N = {
   },
   en: {
     free_line: n => `🚚 Free delivery in Novi Sad\non orders from ${n} RSD`,
-    err_many: n => `Please check the fields marked in red (${n})`, hero: "Dinner is ready. Almost.", about: "We cook by hand, freeze and deliver. All you do is fry or bake, about twenty minutes.", pay: "💵 Cash payment on delivery", suburb_note: "Suburbs: Petrovaradin, Sremska Kamenica, Veternik and areas adjoining Novi Sad", to_cart: "Add to cart", g_checkout: "Checkout", g_back: "Add something else", g_incart: (n, s) => `${n} in cart · ${s} RSD — <b>checkout →</b>`, next_cat: s => `Next: ${s} ↓`, err_empty: "Please fill this in", deliv_fee: (f, n) => `Delivery ${f} RSD, free from ${n} RSD`,
+    err_many: n => `Please check the fields marked in red (${n})`, more: "Details", hero: "Dinner is ready. Almost.", about: "We cook by hand, freeze and deliver. All you do is fry or bake, about twenty minutes.", pay: "💵 Cash payment on delivery", suburb_note: "Suburbs: Petrovaradin, Sremska Kamenica, Veternik and areas adjoining Novi Sad", to_cart: "Add to cart", g_checkout: "Checkout", g_back: "Add something else", g_incart: (n, s) => `${n} in cart · ${s} RSD — <b>checkout →</b>`, next_cat: s => `Next: ${s} ↓`, err_empty: "Please fill this in", deliv_fee: (f, n) => `Delivery ${f} RSD, free from ${n} RSD`,
     order: "Checkout", order_sub: "your order", checkout: "Your order",
     get_way: "How to get it", delivery: "🚚 Delivery", pickup: "🏃 Pickup",
     where_pick: "Pickup point", open_maps: "Open in Maps ↗", zone: "Delivery zone",
@@ -1252,16 +1263,28 @@ function ctrlHTML(id){
   return q ? `<div class="stepper"><button data-dec="${id}" aria-label="Меньше">−</button><b>${q}</b><button data-inc="${id}" aria-label="Больше">+</button></div>`
            : `<button class="add" data-inc="${id}" aria-label="В корзину">+</button>`;
 }
-// фото для листания в карточке: главное, потом готовое, потом крупные планы. «Состав» и «Готовка» — только внутри товара
+// листание в карточке: главное фото, готовое, крупные планы, потом коротко «Состав» и «Готовка» (полностью — по тапу)
 function cardPics(p){
   const fr = p.frozen.map(f => ({ f, k: "frozen" })), rd = p.ready.map(f => ({ f, k: "ready" }));
-  return frozenFirst(p) ? [fr[0], ...rd, ...fr.slice(1)] : [...rd, ...fr];
+  const a = frozenFirst(p) ? [fr[0], ...rd, ...fr.slice(1)] : [...rd, ...fr];
+  if (tr(p, "composition")) a.push({ k: "info" });
+  if (COOK[p.cook]) a.push({ k: "cook" });
+  return a;
 }
-const picLabel = (p, x) => !p.frozen.length ? "" : x.k === "frozen" ? t("card_frozen") : t("tab_ready");
+function miniPane(p, k){
+  if (k === "info"){
+    const m = tr(p, "composition").match(/^([\s\S]*?)\s*((?:Аллергены|Alergeni|Allergens):[\s\S]*)?$/);   // аллергены видны всегда, даже если состав обрезан
+    return `<span class="mini-pane"><b>${esc(t("tab_info"))}</b><span class="tx">${esc(m[1])}</span>${m[2] ? `<span class="al">${esc(m[2])}</span>` : ""}</span>`;
+  }
+  const c = COOK[p.cook], heads = c.blocks.filter(b => b.head).map(b => b.head);
+  const rows = heads.length ? [...heads, ...c.chips.filter(x => x[0] === "snow" || x[0] === "fridge")] : c.chips;
+  return `<span class="mini-pane"><b>${esc(t("tab_cook"))}</b>${rows.map(([ic, tx]) => `<span class="rw ${ic === "snow" || ic === "fridge" ? "cold" : ""}">${COOK_ICONS[ic]}${esc(L(tx))}</span>`).join("")}<span class="mo">${esc(t("more"))} →</span></span>`;
+}
+const picLabel = (p, x) => !x.f || !p.frozen.length ? "" : x.k === "frozen" ? t("card_frozen") : t("tab_ready");
 function cardTrackHTML(p){
   const a = cardPics(p); if (!a.length) return "";
   const many = a.length > 1;
-  return `<span class="card-track">${a.map((x, i) => `<span><img ${i ? "data-src" : "src"}="${esc(imgUrl(x.f))}" alt="" ${i ? "" : 'loading="lazy"'} onerror="this.remove()"></span>`).join("")}</span>`
+  return `<span class="card-track">${a.map((x, i) => !x.f ? `<span>${miniPane(p, x.k)}</span>` : `<span><img ${i ? "data-src" : "src"}="${esc(imgUrl(x.f))}" alt="" ${i ? "" : 'loading="lazy"'} onerror="this.remove()"></span>`).join("")}</span>`
     + (picLabel(p, a[0]) ? `<span class="photo-badge">${esc(picLabel(p, a[0]))}</span>` : "")
     + (many ? `<span class="card-dots">${a.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</span><button class="card-nav prev" data-nav="-1" tabindex="-1" aria-hidden="true" hidden>‹</button><button class="card-nav next" data-nav="1" tabindex="-1" aria-hidden="true">›</button>` : "");
 }
@@ -1338,7 +1361,7 @@ document.addEventListener("click", e => {
   if (inc){ changeQty(inc.dataset.inc, +1, inc); }
   else if (dec){ changeQty(dec.dataset.dec, -1); }
   else if (e.target.closest("[data-nav]")){ const tr = gal.querySelector(".card-track"); loadPics(gal); tr.scrollTo({ left: (picIdx(tr) + +e.target.closest("[data-nav]").dataset.nav) * tr.clientWidth, behavior: "smooth" }); }
-  else if (gal){ const tr = gal.querySelector(".card-track"), pr = byId(gal.dataset.gallery), x = tr && pr && cardPics(pr)[picIdx(tr)]; openGallery(+gal.dataset.gallery, x && x.f); }
+  else if (gal){ const tr = gal.querySelector(".card-track"), pr = byId(gal.dataset.gallery), x = tr && pr && cardPics(pr)[picIdx(tr)]; openGallery(+gal.dataset.gallery, x); }
   else if (e.target.closest("[data-go-cart]")){ while (stack.length) closeTop(); $("cartBar").click(); }
   else if (e.target.closest("[data-g-back]")){ closeTop(); }
 });
@@ -1432,9 +1455,9 @@ document.querySelectorAll("[data-contact]").forEach(a => a.addEventListener("cli
 
 /* ---- галерея ---- */
 let gSlides = [], gIdx = 0, gProd = null;
-function openGallery(id, file){   // file — фото, на котором остановились в карточке
+function openGallery(id, at){   // at — на чём остановились в карточке: фото, «Состав» или «Готовка»
   const p = byId(id); if (!p) return;
-  gProd = p; gSlides = slidesOf(p); gIdx = file ? Math.max(0, gSlides.findIndex(x => x.src === imgUrl(file))) : 0;
+  gProd = p; gSlides = slidesOf(p); gIdx = at ? Math.max(0, gSlides.findIndex(x => at.f ? x.src === imgUrl(at.f) : x.type === at.k)) : 0;
   Stats.view(id);
   $("gTitle").innerHTML = `${esc(tr(p, "name"))}<small>${fmt(p.price)} RSD</small>`;
   renderBuy(); showSlide(0); openLayer("gallery");
