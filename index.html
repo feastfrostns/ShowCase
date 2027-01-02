@@ -671,6 +671,15 @@ const COOK = {
       en: ["Thaw in the fridge for 5–6 hours.", "Preheat the oven to 180 °C.", "Cover with foil and bake for 15–20 minutes.", "Let it rest for 10 minutes before serving so it keeps its shape."] } }],
     tip: { ru: "Приятного аппетита!", sr: "Prijatno!", en: "Enjoy!" },
   },
+  lazanya: {   // по тексту Нико 02.01.2027
+    title: { ru: "Лазанья", sr: "Lazanja", en: "Lasagne" },
+    chips: [["oven", { ru: "Духовка 180 °C", sr: "Rerna 180 °C", en: "Oven 180 °C" }], ["timer", { ru: "30–40 мин", sr: "30–40 min", en: "30–40 min" }], ["snow", { ru: "Не размораживать", sr: "Bez odmrzavanja", en: "Cook from frozen" }]],
+    blocks: [{ steps: {
+      ru: ["Разогрейте духовку до 180 °C в режиме «верх — низ».", "Не размораживайте лазанью, только снимите крышку или плёнку.", "Запекайте 30–40 минут до румяной корочки. Внутри лазанья должна полностью прогреться."],
+      sr: ["Zagrejte rernu na 180 °C (gornji i donji grejač).", "Ne odmrzavajte lazanju, samo skinite poklopac ili foliju.", "Pecite 30–40 minuta, dok ne dobije zlatnu koricu. Lazanja mora da bude potpuno vruća i u sredini."],
+      en: ["Preheat the oven to 180 °C (top and bottom heat).", "Do not thaw the lasagne, just remove the lid or film.", "Bake for 30–40 minutes until golden. The lasagne should be piping hot in the middle."] } }],
+    tip: { ru: "Приятного аппетита!", sr: "Prijatno!", en: "Enjoy!" },
+  },
 };
 const COOK_ICONS = {
   pan: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="13" r="7"/><path d="M17 13h6"/></svg>',
@@ -1149,6 +1158,7 @@ const COOK_RULES = [
   [/блин/i, "bliny"],
   [/фрикадел/i, "frikadelki"],
   [/запеканк/i, "zapekanka"],
+  [/лазан/i, "lazanya"],
 ];
 function withCook(p){
   const text = `${p.name} ${p.category}`;
